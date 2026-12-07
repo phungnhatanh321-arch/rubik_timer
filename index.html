@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rubik Timer Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Chống bôi đen chữ khi bấm nhanh */
+        }
+
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Khu vực hiển thị Scramble */
+        #scramble-box {
+            padding: 25px 20px;
+            text-align: center;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #2c2c2c;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        #scramble {
+            font-size: clamp(1.3rem, 3vw, 2.2rem);
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #00e5ff;
+        }
+
+        /* Khu vực chính chứa Timer */
+        #timer-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        #timer {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: clamp(4.5rem, 15vw, 11rem);
+            font-weight: bold;
+            transition: color 0.1s ease;
+        }
+
+        /* Các trạng thái màu sắc của Timer */
+        .idle { color: #ffffff; }
+        .inspection { color: #ff9800; } /* Đang nhìn 15s (màu cam) */
+        .holding { color: #ff3d00; }    /* Đang giữ nhưng chưa đủ 0.3s (màu đỏ) */
+        .ready { color: #00e676; }      /* Đã giữ đủ, sẵn sàng thả (màu xanh lá) */
+        .running { color: #ffffff; }    /* Đang giải */
+        .penalty { color: #ff1744; }    /* Lố 15s (màu đỏ báo động) */
+
+        #status-text {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #888;
+            height: 24px;
+        }
+
+        /* Lịch sử các lần giải gần nhất */
+        #history-bar {
+            padding: 15px 25px;
+            background-color: #1a1a1a;
+            border-top: 1px solid #2c2c2c;
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        .solve-item {
+            background: #252525;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="scramble-box">
+        <div id="scramble">Đang tạo scramble...</div>
+    </div>
+
+    <div id="timer-container">
+        <div id="timer" class="idle">0.00</div>
+        <div id="status-text">Nhấn Space (hoặc chạm) để bắt đầu 15s nhìn trước</div>
+    </div>
+
+    <div id="history-bar">
+        <span style="color: #777;">Lịch sử:</span>
+    </div>
+
+    <script>
+        const timerEl = document.getElementById('timer');
+        const scrambleEl = document.getElementById('scramble');
+        const statusEl = document.getElementById('status-text');
+        const historyBar = document.getElementById('history-bar');
+        const container = document.getElementById('timer-container');
+
+        // Các trạng thái: IDLE, INSPECTION, HOLDING, READY, RUNNING
+        let state = 'IDLE'; 
+        let inspectionInterval = null;
+        let solveInterval = null;
+        let holdTimeout = null;
+
+        let inspectionStartTime = 0;
+        let solveStartTime = 0;
+        let penalty = 0; // 0: bình thường, 2: +2s, -1: DNF
+        let solveCount = 0;
+
+        // 1. Hàm tạo Scramble chuẩn 3x3 (20 bước)
+        function generateScramble() {
+            const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
+            const modifiers = ['', "'", '2'];
+            const axis = { 'R': 0, 'L': 0, 'U': 1, 'D': 1, 'F': 2, 'B': 2 };
+            
+            let scramble = [];
+            let lastFace = '';
+            let secondLastFace = '';
+
+            while (scramble.length < 20) {
+                let face = faces[Math.floor(Math.random() * faces.length)];
+                // Tránh lặp mặt liền kề (vd: R R') và tránh kẹp trục (vd: R L R)
+                if (face === lastFace) continue;
+                if (secondLastFace && axis[face] === axis[lastFace] && axis[face] === axis[secondLastFace]) continue;
+
+                let mod = modifiers[Math.floor(Math.random() * modifiers.length)];
+                scramble.push(face + mod);
+                
+                secondLastFace = lastFace;
+                lastFace = face;
+            }
+            scrambleEl.textContent = scramble.join(' ');
+        }
+
+        // 2. Bắt đầu đếm ngược 15s Inspection
+        function startInspection() {
+            state = 'INSPECTION';
+            penalty = 0;
+            inspectionStartTime = performance.now();
+            timerEl.className = 'inspection';
+            statusEl.textContent = 'Đang nhìn trước... Giữ Space để chuẩn bị giải';
+
+            inspectionInterval = setInterval(() => {
+                let elapsed = (performance.now() - inspectionStartTime) / 1000;
+                let remaining = 15 - elapsed;
+
+                if (remaining > 0) {
+                    // Chỉ cập nhật số nếu người dùng không đang giữ phím
+                    if (state === 'INSPECTION') {
+                        timerEl.textContent = Math.ceil(remaining);
+                    }
+                } else {
+                    // HẾT 15 GIÂY -> TỰ ĐỘNG TÍNH VÀO THỜI GIAN GIẢI LUÔN
+                    clearInterval(inspectionInterval);
+                    clearTimeout(holdTimeout);
+                    
+                    penalty = 2; // Phạt +2s vì lố 15s
+                    // Bắt đầu tính giờ giải ngay tại thời điểm mốc 15s kết thúc
+                    startSolving(inspectionStartTime + 15000, true);
+                }
+            }, 30);
+        }
+
+        // 3. Bắt đầu tính giờ giải
+        function startSolving(customStartTime = null, isOvertime = false) {
+            clearInterval(inspectionInterval);
+            state = 'RUNNING';
+            solveStartTime = customStartTime || performance.now();
+            
+            timerEl.className = isOvertime ? 'penalty' : 'running';
+            statusEl.textContent = isOvertime 
+                ? 'HẾT 15S! Đang tính giờ giải (+2s phạt) - Nhấn phím bất kỳ để dừng' 
+                : 'Đang giải... Nhấn phím bất kỳ để dừng';
+
+            solveInterval = setInterval(() => {
+                let elapsed = (performance.now() - solveStartTime) / 1000;
+                
+                // Nếu lố 15s hơn 2 giây (tức > 17s inspection) thì tính DNF
+                if (isOvertime && elapsed >= 2 && penalty !== -1) {
+                    penalty = -1;
+                    statusEl.textContent = 'Lố quá 17s (DNF) - Nhấn phím bất kỳ để dừng';
+                }
+
+                timerEl.textContent = formatTime(elapsed);
+            }, 10);
+        }
+
+        // 4. Dừng giờ và lưu kết quả
+        function stopSolving() {
+            clearInterval(solveInterval);
+            state = 'IDLE';
+            let finalTime = (performance.now() - solveStartTime) / 1000;
+            
+            let displayResult = '';
+            if (penalty === -1) {
+                displayResult = 'DNF';
+                timerEl.textContent = 'DNF';
+                timerEl.className = 'penalty';
+            } else if (penalty === 2) {
+                finalTime += 2;
+                displayResult = formatTime(finalTime) + '+';
+                timerEl.textContent = displayResult;
+                timerEl.className = 'penalty';
+            } else {
+                displayResult = formatTime(finalTime);
+                timerEl.textContent = displayResult;
+                timerEl.className = 'idle';
+            }
+
+            statusEl.textContent = 'Hoàn thành! Nhấn Space để bắt đầu lượt mới';
+            addHistory(displayResult);
+            generateScramble();
+        }
+
+        // Định dạng thời gian (giây hoặc phút:giây)
+        function formatTime(seconds) {
+            if (seconds < 60) {
+                return seconds.toFixed(2);
+            } else {
+                let mins = Math.floor(seconds / 60);
+                let secs = (seconds % 60).toFixed(2);
+                return `${mins}:${secs.padStart(5, '0')}`;
+            }
+        }
+
+        // Thêm vào thanh lịch sử
+        function addHistory(result) {
+            solveCount++;
+            const item = document.createElement('div');
+            item.className = 'solve-item';
+            item.textContent = `#${solveCount}: ${result}`;
+            historyBar.appendChild(item);
+            historyBar.scrollLeft = historyBar.scrollWidth;
+        }
+
+        // --- XỬ LÝ SỰ KIỆN BÀN PHÍM ---
+        document.addEventListener('keydown', (e) => {
+            if (e.repeat) return; // Chặn lặp phím khi giữ đè Space
+
+            // Nếu đang giải -> nhấn phím BẤT KỲ để dừng ngay lập tức
+            if (state === 'RUNNING') {
+                e.preventDefault();
+                stopSolving();
+                return;
+            }
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                
+                if (state === 'IDLE') {
+                    // Lần nhấn đầu tiên -> Chạy 15s Inspection
+                    startInspection();
+                } else if (state === 'INSPECTION') {
+                    // Đang trong 15s mà giữ Space -> Chờ 0.3s để chuyển xanh
+                    state = 'HOLDING';
+                    timerEl.className = 'holding';
+                    holdTimeout = setTimeout(() => {
+                        if (state === 'HOLDING') {
+                            state = 'READY';
+                            timerEl.className = 'ready';
+                            statusEl.textContent = 'Sẵn sàng! Thả Space ra để bắt đầu';
+                        }
+                    }, 300); // Giữ 300ms sẽ hóa xanh
+                }
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                clearTimeout(holdTimeout);
+
+                if (state === 'READY') {
+                    // Đã giữ đủ xanh và thả ra -> Bắt đầu tính giờ
+                    startSolving();
+                } else if (state === 'HOLDING') {
+                    // Thả quá sớm khi chưa hóa xanh -> Quay lại đếm tiếp 15s
+                    state = 'INSPECTION';
+                    timerEl.className = 'inspection';
+                }
+            }
+        });
+
+        // --- HỖ TRỢ CẢM ỨNG TRÊN ĐIỆN THOẠI ---
+        container.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (state === 'RUNNING') {
+                stopSolving();
+            } else if (state === 'IDLE') {
+                startInspection();
+            } else if (state === 'INSPECTION') {
+                state = 'HOLDING';
+                timerEl.className = 'holding';
+                holdTimeout = setTimeout(() => {
+                    if (state === 'HOLDING') {
+                        state = 'READY';
+                        timerEl.className = 'ready';
+                        statusEl.textContent = 'Sẵn sàng! Thả tay ra để bắt đầu';
+                    }
+                }, 300);
+            }
+        });
+
+        container.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            clearTimeout(holdTimeout);
+            if (state === 'READY') {
+                startSolving();
+            } else if (state === 'HOLDING') {
+                state = 'INSPECTION';
+                timerEl.className = 'inspection';
+            }
+        });
+
+        // Khởi tạo scramble đầu tiên khi mở web
+        generateScramble();
+    </script>
+</body>
+</html>
