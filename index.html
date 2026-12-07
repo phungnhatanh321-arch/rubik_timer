@@ -3,42 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rubik Timer Pro</title>
+    <title>Rubik Timer Pro - 2D/3D & Liquid Glass</title>
+    <!-- Tải thêm Font Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-image: none;
+            --bg-color: #0f1115;
+            --font-main: 'Inter', sans-serif;
+            --font-timer: 'JetBrains Mono', monospace;
+            --glass-bg: rgba(25, 28, 36, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent: #00e5ff;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            user-select: none; /* Chống bôi đen chữ khi bấm nhanh */
+            user-select: none;
         }
 
         body {
-            background-color: #121212;
-            color: #e0e0e0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
+            background-color: var(--bg-color);
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: #f0f0f0;
+            font-family: var(--font-main);
             height: 100vh;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.4s ease;
         }
 
-        /* Khu vực hiển thị Scramble */
-        #scramble-box {
-            padding: 25px 20px;
-            text-align: center;
-            background-color: #1a1a1a;
-            border-bottom: 1px solid #2c2c2c;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        /* Lớp phủ làm dịu hình nền */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: -1;
+            pointer-events: none;
         }
 
-        #scramble {
-            font-size: clamp(1.3rem, 3vw, 2.2rem);
+        /* --- SIDEBAR TRƯỢT KHI DI CHUỘT SANG TRÁI --- */
+        #hover-zone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 100vh;
+            z-index: 999;
+        }
+
+        #sidebar {
+            position: fixed;
+            top: 50%;
+            left: -230px; /* Ẩn sang trái */
+            transform: translateY(-50%);
+            width: 220px;
+            padding: 20px 15px;
+            background: rgba(20, 22, 30, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 0 20px 20px 0;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+            transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Gờ chỉ báo nhỏ ở cạnh trái */
+        #sidebar::after {
+            content: "❯";
+            position: absolute;
+            right: -22px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 12px 6px;
+            border-radius: 0 10px 10px 0;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-left: none;
+        }
+
+        #hover-zone:hover + #sidebar,
+        #sidebar:hover {
+            left: 0;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #8892b0;
+            margin-bottom: 5px;
+            padding-left: 10px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #ccd6f6;
+            padding: 12px 15px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1rem;
             font-weight: 600;
-            letter-spacing: 2px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+
+        .nav-btn.active {
+            background: rgba(0, 229, 255, 0.18);
+            border-color: rgba(0, 229, 255, 0.4);
             color: #00e5ff;
         }
 
-        /* Khu vực chính chứa Timer */
+        /* --- CÁC MÀN HÌNH CHÍNH (VIEWS) --- */
+        .view-section {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* --- VIEW 1: TIMER --- */
+        #scramble-box {
+            padding: 18px 20px;
+            text-align: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        #scramble {
+            font-size: clamp(1.2rem, 2.8vw, 2rem);
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--accent);
+        }
+
         #timer-container {
             flex: 1;
             display: flex;
@@ -46,110 +172,667 @@
             justify-content: center;
             align-items: center;
             cursor: pointer;
+            position: relative;
         }
 
         #timer {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: clamp(4.5rem, 15vw, 11rem);
-            font-weight: bold;
-            transition: color 0.1s ease;
+            font-family: var(--font-timer);
+            font-size: clamp(4.5rem, 15vw, 10.5rem);
+            font-weight: 800;
+            transition: color 0.1s ease, text-shadow 0.3s ease;
         }
 
-        /* Các trạng thái màu sắc của Timer */
+        /* Hiệu ứng Liquid Glass cho chữ */
+        body.liquid-glass #timer,
+        body.liquid-glass #scramble {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.85) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.45);
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.25));
+        }
+
+        /* Giữ màu trạng thái khi bật Liquid Glass */
+        body.liquid-glass #timer.inspection {
+            background: linear-gradient(135deg, #ffcc80, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-stroke: 1.5px rgba(255, 183, 77, 0.6);
+        }
+        body.liquid-glass #timer.holding,
+        body.liquid-glass #timer.penalty {
+            background: linear-gradient(135deg, #ff8a80, #ff1744);
+            -webkit-background-clip: text;
+            -webkit-text-stroke: 1.5px rgba(255, 82, 82, 0.6);
+        }
+        body.liquid-glass #timer.ready {
+            background: linear-gradient(135deg, #b9f6ca, #00e676);
+            -webkit-background-clip: text;
+            -webkit-text-stroke: 1.5px rgba(105, 240, 174, 0.6);
+        }
+
         .idle { color: #ffffff; }
-        .inspection { color: #ff9800; } /* Đang nhìn 15s (màu cam) */
-        .holding { color: #ff3d00; }    /* Đang giữ nhưng chưa đủ 0.3s (màu đỏ) */
-        .ready { color: #00e676; }      /* Đã giữ đủ, sẵn sàng thả (màu xanh lá) */
-        .running { color: #ffffff; }    /* Đang giải */
-        .penalty { color: #ff1744; }    /* Lố 15s (màu đỏ báo động) */
+        .inspection { color: #ff9800; }
+        .holding { color: #ff3d00; }
+        .ready { color: #00e676; }
+        .running { color: #ffffff; }
+        .penalty { color: #ff1744; }
 
         #status-text {
-            margin-top: 15px;
-            font-size: 1.1rem;
-            color: #888;
-            height: 24px;
+            margin-top: 10px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 14px;
+            border-radius: 20px;
         }
 
-        /* Lịch sử các lần giải gần nhất */
-        #history-bar {
-            padding: 15px 25px;
-            background-color: #1a1a1a;
-            border-top: 1px solid #2c2c2c;
+        /* --- BẢNG XEM HÌNH SCRAMBLE 2D / 3D --- */
+        #preview-card {
+            position: fixed;
+            bottom: 65px;
+            right: 20px;
+            width: 250px;
+            height: 230px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 12px;
             display: flex;
-            gap: 15px;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 50;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #ccc;
+        }
+
+        .mode-switch {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 2px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        #preview-body {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Lưới 2D (Net 4x3) */
+        #cube-2d {
+            display: grid;
+            grid-template-columns: repeat(4, 42px);
+            grid-template-rows: repeat(3, 42px);
+            gap: 4px;
+        }
+
+        .face-2d {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 1.5px;
+            background: #111;
+            padding: 2px;
+            border-radius: 3px;
+        }
+
+        .sticker {
+            width: 100%;
+            height: 100%;
+            border-radius: 1.5px;
+        }
+
+        /* Khối 3D CSS */
+        #cube-3d-scene {
+            width: 110px;
+            height: 110px;
+            perspective: 450px;
+            display: none;
+            cursor: grab;
+        }
+        #cube-3d-scene:active { cursor: grabbing; }
+
+        #cube-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-28deg) rotateY(-38deg);
+            transition: transform 0.05s linear;
+        }
+
+        .face-3d {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 3px;
+            padding: 4px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 6px;
+        }
+
+        .face-3d.U { transform: rotateX(90deg) translateZ(55px); }
+        .face-3d.D { transform: rotateX(-90deg) translateZ(55px); }
+        .face-3d.F { transform: translateZ(55px); }
+        .face-3d.B { transform: rotateY(180deg) translateZ(55px); }
+        .face-3d.R { transform: rotateY(90deg) translateZ(55px); }
+        .face-3d.L { transform: rotateY(-90deg) translateZ(55px); }
+
+        /* Thanh lịch sử */
+        #history-bar {
+            height: 50px;
+            padding: 0 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
             overflow-x: auto;
-            font-family: monospace;
-            font-size: 1.1rem;
+            font-family: var(--font-timer);
+            font-size: 0.95rem;
         }
 
         .solve-item {
-            background: #252525;
-            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px 10px;
             border-radius: 6px;
-            border: 1px solid #333;
+            border: 1px solid rgba(255, 255, 255, 0.1);
             white-space: nowrap;
+        }
+
+        /* --- VIEW 2: SETTINGS --- */
+        #settings-view {
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .settings-panel {
+            width: 100%;
+            max-width: 620px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: rgba(20, 24, 34, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .settings-panel h2 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .setting-group {
+            margin-bottom: 24px;
+        }
+
+        .setting-group label.group-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+
+        /* Lưới chọn hình nền có sẵn */
+        .bg-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .bg-preset-btn {
+            height: 55px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-shadow: 0 1px 4px #000;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .bg-preset-btn:hover {
+            transform: scale(1.04);
+            border-color: var(--accent);
+        }
+
+        .file-upload-btn {
+            display: inline-block;
+            background: rgba(0, 229, 255, 0.15);
+            border: 1px dashed var(--accent);
+            color: var(--accent);
+            padding: 10px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            width: 100%;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .file-upload-btn:hover {
+            background: rgba(0, 229, 255, 0.25);
+        }
+
+        /* Select Font */
+        select#font-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        /* Toggle Switch cho Liquid Glass */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #333;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        @media (max-width: 600px) {
+            #preview-card {
+                width: 190px;
+                height: 180px;
+                bottom: 58px;
+                right: 10px;
+            }
+            #cube-2d {
+                grid-template-columns: repeat(4, 32px);
+                grid-template-rows: repeat(3, 32px);
+            }
         }
     </style>
 </head>
 <body>
 
-    <div id="scramble-box">
-        <div id="scramble">Đang tạo scramble...</div>
-    </div>
+    <!-- Vùng kích hoạt di chuột cạnh trái & Sidebar -->
+    <div id="hover-zone"></div>
+    <nav id="sidebar">
+        <div class="nav-title">Menu điều hướng</div>
+        <button class="nav-btn active" onclick="switchTab('timer', this)">⏱️ Timer</button>
+        <button class="nav-btn" onclick="switchTab('settings', this)">⚙️ Setting</button>
+    </nav>
 
-    <div id="timer-container">
-        <div id="timer" class="idle">0.00</div>
-        <div id="status-text">Nhấn Space (hoặc chạm) để bắt đầu 15s nhìn trước</div>
-    </div>
+    <!-- MÀN HÌNH 1: TIMER -->
+    <section id="timer-view" class="view-section active">
+        <div id="scramble-box">
+            <div id="scramble">Đang tạo scramble...</div>
+        </div>
 
-    <div id="history-bar">
-        <span style="color: #777;">Lịch sử:</span>
-    </div>
+        <div id="timer-container">
+            <div id="timer" class="idle">0.00</div>
+            <div id="status-text">Nhấn Space (hoặc chạm) để bắt đầu 15s nhìn trước</div>
+        </div>
+
+        <!-- Bảng xem trước hình Scramble 2D / 3D -->
+        <div id="preview-card">
+            <div class="preview-header">
+                <span>Scramble View</span>
+                <div class="mode-switch">
+                    <button class="mode-btn active" id="btn-2d" onclick="setPreviewMode('2d')">2D</button>
+                    <button class="mode-btn" id="btn-3d" onclick="setPreviewMode('3d')">3D</button>
+                </div>
+            </div>
+            <div id="preview-body">
+                <div id="cube-2d"></div>
+                <div id="cube-3d-scene" title="Giữ chuột và kéo để xoay 3D">
+                    <div id="cube-3d"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="history-bar">
+            <span style="color: #888;">Lịch sử:</span>
+        </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: SETTINGS -->
+    <section id="settings-view" class="view-section">
+        <div class="settings-panel">
+            <h2>⚙️ Cài đặt giao diện</h2>
+
+            <!-- 1. Background có sẵn & Upload file -->
+            <div class="setting-group">
+                <label class="group-label">1. Hình nền (Background)</label>
+                <div class="bg-presets">
+                    <button class="bg-preset-btn" style="background: #0f1115;" onclick="setPresetBg('none', '#0f1115')">Mặc định</button>
+                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #1a0b2e, #4a154b);" onclick="setPresetBg('linear-gradient(135deg, #1a0b2e 0%, #3b0d54 50%, #110921 100%)')">Tím Vũ Trụ</button>
+                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #09203f, #537895);" onclick="setPresetBg('linear-gradient(135deg, #09203f 0%, #1d4e68 50%, #0b192c 100%)')">Đại Dương</button>
+                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #2b1055, #d53369);" onclick="setPresetBg('linear-gradient(135deg, #1f1135 0%, #7b1fa2 50%, #ff5252 100%)')">Neon Sunset</button>
+                </div>
+                <label class="file-upload-btn">
+                    📁 Chọn ảnh nền từ máy tính (File)
+                    <input type="file" id="bg-file-input" accept="image/*" style="display: none;">
+                </label>
+            </div>
+
+            <!-- 2. Đổi Font chữ -->
+            <div class="setting-group">
+                <label class="group-label" for="font-select">2. Kiểu chữ (Font)</label>
+                <select id="font-select" onchange="changeFont(this.value)">
+                    <option value="'JetBrains Mono', monospace">JetBrains Mono (Chuẩn Timer)</option>
+                    <option value="'Orbitron', sans-serif">Orbitron (Kỹ thuật số / Sci-Fi)</option>
+                    <option value="'Poppins', sans-serif">Poppins (Hiện đại, bo tròn)</option>
+                    <option value="'Inter', sans-serif">Inter (Tối giản, sắc nét)</option>
+                </select>
+            </div>
+
+            <!-- 3. Liquid Glass Font -->
+            <div class="setting-group">
+                <label class="group-label">3. Hiệu ứng chữ đặc biệt</label>
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 600;">Liquid Glass Font</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">Hiệu ứng chữ thủy tinh lỏng trong suốt, viền sáng bóng</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="liquid-toggle" onchange="toggleLiquidGlass(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <script>
+        /* =========================================================
+           1. LOGIC MÔ PHỎNG RUBIK 3x3 (TÍNH TRẠNG THÁI SCRAMBLE)
+           ========================================================= */
+        const COLORS = {
+            U: '#ffffff', // Trắng (Trên)
+            D: '#ffd500', // Vàng (Dưới)
+            F: '#009b48', // Xanh lá (Trước)
+            B: '#0045ad', // Xanh dương (Sau)
+            R: '#b90000', // Đỏ (Phải)
+            L: '#ff5900'  // Cam (Trái)
+        };
+
+        let cubeState = {};
+
+        function resetCube() {
+            cubeState = {
+                U: Array(9).fill('U'),
+                D: Array(9).fill('D'),
+                F: Array(9).fill('F'),
+                B: Array(9).fill('B'),
+                R: Array(9).fill('R'),
+                L: Array(9).fill('L')
+            };
+        }
+
+        function rotateFaceCW(face) {
+            const f = cubeState[face];
+            cubeState[face] = [f[6], f[3], f[0], f[7], f[4], f[1], f[8], f[5], f[2]];
+        }
+
+        function moveTurn(face) {
+            rotateFaceCW(face);
+            const c = cubeState;
+            let temp;
+            if (face === 'U') {
+                temp = [c.F[0], c.F[1], c.F[2]];
+                [c.F[0], c.F[1], c.F[2]] = [c.R[0], c.R[1], c.R[2]];
+                [c.R[0], c.R[1], c.R[2]] = [c.B[0], c.B[1], c.B[2]];
+                [c.B[0], c.B[1], c.B[2]] = [c.L[0], c.L[1], c.L[2]];
+                [c.L[0], c.L[1], c.L[2]] = temp;
+            } else if (face === 'D') {
+                temp = [c.F[6], c.F[7], c.F[8]];
+                [c.F[6], c.F[7], c.F[8]] = [c.L[6], c.L[7], c.L[8]];
+                [c.L[6], c.L[7], c.L[8]] = [c.B[6], c.B[7], c.B[8]];
+                [c.B[6], c.B[7], c.B[8]] = [c.R[6], c.R[7], c.R[8]];
+                [c.R[6], c.R[7], c.R[8]] = temp;
+            } else if (face === 'F') {
+                temp = [c.U[6], c.U[7], c.U[8]];
+                [c.U[6], c.U[7], c.U[8]] = [c.L[8], c.L[5], c.L[2]];
+                [c.L[8], c.L[5], c.L[2]] = [c.D[2], c.D[1], c.D[0]];
+                [c.D[2], c.D[1], c.D[0]] = [c.R[0], c.R[3], c.R[6]];
+                [c.R[0], c.R[3], c.R[6]] = temp;
+            } else if (face === 'B') {
+                temp = [c.U[0], c.U[1], c.U[2]];
+                [c.U[0], c.U[1], c.U[2]] = [c.R[2], c.R[5], c.R[8]];
+                [c.R[2], c.R[5], c.R[8]] = [c.D[8], c.D[7], c.D[6]];
+                [c.D[8], c.D[7], c.D[6]] = [c.L[6], c.L[3], c.L[0]];
+                [c.L[6], c.L[3], c.L[0]] = temp;
+            } else if (face === 'R') {
+                temp = [c.U[2], c.U[5], c.U[8]];
+                [c.U[2], c.U[5], c.U[8]] = [c.F[2], c.F[5], c.F[8]];
+                [c.F[2], c.F[5], c.F[8]] = [c.D[2], c.D[5], c.D[8]];
+                [c.D[2], c.D[5], c.D[8]] = [c.B[6], c.B[3], c.B[0]];
+                [c.B[6], c.B[3], c.B[0]] = temp;
+            } else if (face === 'L') {
+                temp = [c.U[0], c.U[3], c.U[6]];
+                [c.U[0], c.U[3], c.U[6]] = [c.B[8], c.B[5], c.B[2]];
+                [c.B[8], c.B[5], c.B[2]] = [c.D[0], c.D[3], c.D[6]];
+                [c.D[0], c.D[3], c.D[6]] = [c.F[0], c.F[3], c.F[6]];
+                [c.F[0], c.F[3], c.F[6]] = temp;
+            }
+        }
+
+        function applyScrambleToCube(scrambleStr) {
+            resetCube();
+            const moves = scrambleStr.trim().split(/\s+/);
+            moves.forEach(m => {
+                if (!m) return;
+                const face = m[0];
+                const mod = m[1] || '';
+                const times = mod === '2' ? 2 : (mod === "'" ? 3 : 1);
+                for (let i = 0; i < times; i++) moveTurn(face);
+            });
+            renderCube2D();
+            renderCube3D();
+        }
+
+        /* Render hình 2D */
+        function renderCube2D() {
+            const container = document.getElementById('cube-2d');
+            container.innerHTML = '';
+            // Bố cục lưới 4x3 chuẩn WCA:
+            // [ .  U  .  . ]
+            // [ L  F  R  B ]
+            // [ .  D  .  . ]
+            const layout = [
+                null, 'U', null, null,
+                'L',  'F', 'R',  'B',
+                null, 'D', null, null
+            ];
+
+            layout.forEach(face => {
+                if (!face) {
+                    container.appendChild(document.createElement('div'));
+                } else {
+                    const faceDiv = document.createElement('div');
+                    faceDiv.className = 'face-2d';
+                    cubeState[face].forEach(colorKey => {
+                        const sticker = document.createElement('div');
+                        sticker.className = 'sticker';
+                        sticker.style.backgroundColor = COLORS[colorKey];
+                        faceDiv.appendChild(sticker);
+                    });
+                    container.appendChild(faceDiv);
+                }
+            });
+        }
+
+        /* Render khối 3D */
+        function renderCube3D() {
+            const cube3d = document.getElementById('cube-3d');
+            cube3d.innerHTML = '';
+            ['U', 'D', 'F', 'B', 'R', 'L'].forEach(face => {
+                const faceDiv = document.createElement('div');
+                faceDiv.className = `face-3d ${face}`;
+                cubeState[face].forEach(colorKey => {
+                    const sticker = document.createElement('div');
+                    sticker.className = 'sticker';
+                    sticker.style.backgroundColor = COLORS[colorKey];
+                    faceDiv.appendChild(sticker);
+                });
+                cube3d.appendChild(faceDiv);
+            });
+        }
+
+        /* Chuyển đổi giữa 2D và 3D */
+        function setPreviewMode(mode) {
+            const view2d = document.getElementById('cube-2d');
+            const view3d = document.getElementById('cube-3d-scene');
+            document.getElementById('btn-2d').classList.toggle('active', mode === '2d');
+            document.getElementById('btn-3d').classList.toggle('active', mode === '3d');
+
+            if (mode === '2d') {
+                view2d.style.display = 'grid';
+                view3d.style.display = 'none';
+            } else {
+                view2d.style.display = 'none';
+                view3d.style.display = 'block';
+            }
+        }
+
+        /* Kéo chuột xoay khối 3D */
+        let isDragging3D = false, prevX = 0, prevY = 0;
+        let rotX = -28, rotY = -38;
+        const scene3d = document.getElementById('cube-3d-scene');
+        const cube3dEl = document.getElementById('cube-3d');
+
+        scene3d.addEventListener('mousedown', (e) => {
+            isDragging3D = true;
+            prevX = e.clientX;
+            prevY = e.clientY;
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging3D) return;
+            rotY += (e.clientX - prevX) * 0.8;
+            rotX -= (e.clientY - prevY) * 0.8;
+            prevX = e.clientX;
+            prevY = e.clientY;
+            cube3dEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        });
+        window.addEventListener('mouseup', () => isDragging3D = false);
+
+
+        /* =========================================================
+           2. LOGIC TIMER & 15S INSPECTION
+           ========================================================= */
         const timerEl = document.getElementById('timer');
         const scrambleEl = document.getElementById('scramble');
         const statusEl = document.getElementById('status-text');
         const historyBar = document.getElementById('history-bar');
         const container = document.getElementById('timer-container');
 
-        // Các trạng thái: IDLE, INSPECTION, HOLDING, READY, RUNNING
-        let state = 'IDLE'; 
+        let state = 'IDLE'; // IDLE, INSPECTION, HOLDING, READY, RUNNING
         let inspectionInterval = null;
         let solveInterval = null;
         let holdTimeout = null;
-
         let inspectionStartTime = 0;
         let solveStartTime = 0;
-        let penalty = 0; // 0: bình thường, 2: +2s, -1: DNF
+        let penalty = 0;
         let solveCount = 0;
 
-        // 1. Hàm tạo Scramble chuẩn 3x3 (20 bước)
         function generateScramble() {
             const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
             const modifiers = ['', "'", '2'];
             const axis = { 'R': 0, 'L': 0, 'U': 1, 'D': 1, 'F': 2, 'B': 2 };
-            
-            let scramble = [];
-            let lastFace = '';
-            let secondLastFace = '';
+            let scramble = [], lastFace = '', secondLastFace = '';
 
             while (scramble.length < 20) {
                 let face = faces[Math.floor(Math.random() * faces.length)];
-                // Tránh lặp mặt liền kề (vd: R R') và tránh kẹp trục (vd: R L R)
                 if (face === lastFace) continue;
                 if (secondLastFace && axis[face] === axis[lastFace] && axis[face] === axis[secondLastFace]) continue;
-
                 let mod = modifiers[Math.floor(Math.random() * modifiers.length)];
                 scramble.push(face + mod);
-                
                 secondLastFace = lastFace;
                 lastFace = face;
             }
-            scrambleEl.textContent = scramble.join(' ');
+            const scrambleStr = scramble.join(' ');
+            scrambleEl.textContent = scrambleStr;
+            applyScrambleToCube(scrambleStr);
         }
 
-        // 2. Bắt đầu đếm ngược 15s Inspection
         function startInspection() {
             state = 'INSPECTION';
             penalty = 0;
@@ -162,53 +845,41 @@
                 let remaining = 15 - elapsed;
 
                 if (remaining > 0) {
-                    // Chỉ cập nhật số nếu người dùng không đang giữ phím
-                    if (state === 'INSPECTION') {
-                        timerEl.textContent = Math.ceil(remaining);
-                    }
+                    if (state === 'INSPECTION') timerEl.textContent = Math.ceil(remaining);
                 } else {
-                    // HẾT 15 GIÂY -> TỰ ĐỘNG TÍNH VÀO THỜI GIAN GIẢI LUÔN
                     clearInterval(inspectionInterval);
                     clearTimeout(holdTimeout);
-                    
-                    penalty = 2; // Phạt +2s vì lố 15s
-                    // Bắt đầu tính giờ giải ngay tại thời điểm mốc 15s kết thúc
+                    penalty = 2;
                     startSolving(inspectionStartTime + 15000, true);
                 }
             }, 30);
         }
 
-        // 3. Bắt đầu tính giờ giải
         function startSolving(customStartTime = null, isOvertime = false) {
             clearInterval(inspectionInterval);
             state = 'RUNNING';
             solveStartTime = customStartTime || performance.now();
-            
             timerEl.className = isOvertime ? 'penalty' : 'running';
-            statusEl.textContent = isOvertime 
-                ? 'HẾT 15S! Đang tính giờ giải (+2s phạt) - Nhấn phím bất kỳ để dừng' 
+            statusEl.textContent = isOvertime
+                ? 'HẾT 15S! Đang tính giờ giải (+2s phạt) - Nhấn phím bất kỳ để dừng'
                 : 'Đang giải... Nhấn phím bất kỳ để dừng';
 
             solveInterval = setInterval(() => {
                 let elapsed = (performance.now() - solveStartTime) / 1000;
-                
-                // Nếu lố 15s hơn 2 giây (tức > 17s inspection) thì tính DNF
                 if (isOvertime && elapsed >= 2 && penalty !== -1) {
                     penalty = -1;
                     statusEl.textContent = 'Lố quá 17s (DNF) - Nhấn phím bất kỳ để dừng';
                 }
-
                 timerEl.textContent = formatTime(elapsed);
             }, 10);
         }
 
-        // 4. Dừng giờ và lưu kết quả
         function stopSolving() {
             clearInterval(solveInterval);
             state = 'IDLE';
             let finalTime = (performance.now() - solveStartTime) / 1000;
-            
             let displayResult = '';
+
             if (penalty === -1) {
                 displayResult = 'DNF';
                 timerEl.textContent = 'DNF';
@@ -229,18 +900,13 @@
             generateScramble();
         }
 
-        // Định dạng thời gian (giây hoặc phút:giây)
         function formatTime(seconds) {
-            if (seconds < 60) {
-                return seconds.toFixed(2);
-            } else {
-                let mins = Math.floor(seconds / 60);
-                let secs = (seconds % 60).toFixed(2);
-                return `${mins}:${secs.padStart(5, '0')}`;
-            }
+            if (seconds < 60) return seconds.toFixed(2);
+            let mins = Math.floor(seconds / 60);
+            let secs = (seconds % 60).toFixed(2);
+            return `${mins}:${secs.padStart(5, '0')}`;
         }
 
-        // Thêm vào thanh lịch sử
         function addHistory(result) {
             solveCount++;
             const item = document.createElement('div');
@@ -250,11 +916,14 @@
             historyBar.scrollLeft = historyBar.scrollWidth;
         }
 
-        // --- XỬ LÝ SỰ KIỆN BÀN PHÍM ---
-        document.addEventListener('keydown', (e) => {
-            if (e.repeat) return; // Chặn lặp phím khi giữ đè Space
+        /* Chỉ cho phép bấm Timer khi đang ở tab Timer */
+        function isTimerTabActive() {
+            return document.getElementById('timer-view').classList.contains('active');
+        }
 
-            // Nếu đang giải -> nhấn phím BẤT KỲ để dừng ngay lập tức
+        document.addEventListener('keydown', (e) => {
+            if (!isTimerTabActive() || e.repeat) return;
+
             if (state === 'RUNNING') {
                 e.preventDefault();
                 stopSolving();
@@ -263,12 +932,9 @@
 
             if (e.code === 'Space') {
                 e.preventDefault();
-                
                 if (state === 'IDLE') {
-                    // Lần nhấn đầu tiên -> Chạy 15s Inspection
                     startInspection();
                 } else if (state === 'INSPECTION') {
-                    // Đang trong 15s mà giữ Space -> Chờ 0.3s để chuyển xanh
                     state = 'HOLDING';
                     timerEl.className = 'holding';
                     holdTimeout = setTimeout(() => {
@@ -277,35 +943,30 @@
                             timerEl.className = 'ready';
                             statusEl.textContent = 'Sẵn sàng! Thả Space ra để bắt đầu';
                         }
-                    }, 300); // Giữ 300ms sẽ hóa xanh
+                    }, 300);
                 }
             }
         });
 
         document.addEventListener('keyup', (e) => {
+            if (!isTimerTabActive()) return;
             if (e.code === 'Space') {
                 e.preventDefault();
                 clearTimeout(holdTimeout);
-
-                if (state === 'READY') {
-                    // Đã giữ đủ xanh và thả ra -> Bắt đầu tính giờ
-                    startSolving();
-                } else if (state === 'HOLDING') {
-                    // Thả quá sớm khi chưa hóa xanh -> Quay lại đếm tiếp 15s
+                if (state === 'READY') startSolving();
+                else if (state === 'HOLDING') {
                     state = 'INSPECTION';
                     timerEl.className = 'inspection';
                 }
             }
         });
 
-        // --- HỖ TRỢ CẢM ỨNG TRÊN ĐIỆN THOẠI ---
         container.addEventListener('touchstart', (e) => {
+            if (!isTimerTabActive()) return;
             e.preventDefault();
-            if (state === 'RUNNING') {
-                stopSolving();
-            } else if (state === 'IDLE') {
-                startInspection();
-            } else if (state === 'INSPECTION') {
+            if (state === 'RUNNING') stopSolving();
+            else if (state === 'IDLE') startInspection();
+            else if (state === 'INSPECTION') {
                 state = 'HOLDING';
                 timerEl.className = 'holding';
                 holdTimeout = setTimeout(() => {
@@ -319,17 +980,57 @@
         });
 
         container.addEventListener('touchend', (e) => {
+            if (!isTimerTabActive()) return;
             e.preventDefault();
             clearTimeout(holdTimeout);
-            if (state === 'READY') {
-                startSolving();
-            } else if (state === 'HOLDING') {
+            if (state === 'READY') startSolving();
+            else if (state === 'HOLDING') {
                 state = 'INSPECTION';
                 timerEl.className = 'inspection';
             }
         });
 
-        // Khởi tạo scramble đầu tiên khi mở web
+
+        /* =========================================================
+           3. ĐIỀU HƯỚNG SIDEBAR & CÀI ĐẶT (SETTING)
+           ========================================================= */
+        function switchTab(tabName, btnEl) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+
+            document.getElementById('timer-view').classList.toggle('active', tabName === 'timer');
+            document.getElementById('settings-view').classList.toggle('active', tabName === 'settings');
+        }
+
+        // Chọn Background có sẵn
+        function setPresetBg(bgImage, bgColor = '#0f1115') {
+            document.documentElement.style.setProperty('--bg-image', bgImage);
+            document.documentElement.style.setProperty('--bg-color', bgColor);
+        }
+
+        // Upload ảnh Background từ File máy tính
+        document.getElementById('bg-file-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.documentElement.style.setProperty('--bg-image', `url('${event.target.result}')`);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Đổi Font chữ
+        function changeFont(fontFamily) {
+            document.documentElement.style.setProperty('--font-timer', fontFamily);
+            document.documentElement.style.setProperty('--font-main', fontFamily);
+        }
+
+        // Bật/Tắt Liquid Glass Font
+        function toggleLiquidGlass(enabled) {
+            document.body.classList.toggle('liquid-glass', enabled);
+        }
+
+        // Khởi chạy lần đầu
         generateScramble();
     </script>
 </body>
