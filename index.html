@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rubik Timer & Virtual Cube</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@500;700;800&family=Orbitron:wght@600;800&family=Oswald:wght@500;700&family=Poppins:wght@500;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-image: none;
@@ -66,7 +66,7 @@
             transform: translateY(-50%);
             width: 220px;
             padding: 20px 14px;
-            background: rgba(18, 22, 32, 0.85);
+            background: rgba(18, 22, 32, 0.88);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.18);
@@ -345,9 +345,18 @@
 
         .solve-item {
             background: rgba(255, 255, 255, 0.08);
-            padding: 4px 10px;
-            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 4px 11px;
+            border-radius: 7px;
             white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .solve-item:hover {
+            background: rgba(0, 229, 255, 0.22);
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         /* --- VIEW 2: TRAINING --- */
@@ -427,8 +436,8 @@
         }
 
         .case-visual-box {
-            width: 112px;
-            height: 112px;
+            width: 118px;
+            height: 118px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -446,11 +455,11 @@
             word-break: break-word;
         }
 
-        /* OLL & PLL Top Diagram + Viền màu cạnh/góc */
+        /* OLL & PLL Top Diagram + Viền thang cạnh/góc chuẩn ảnh gửi */
         .top-only-diagram {
             position: relative;
-            width: 92px;
-            height: 92px;
+            width: 96px;
+            height: 96px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -465,14 +474,13 @@
             gap: 2px;
             background: #111;
             padding: 2px;
-            border-radius: 4px;
-            border: 1px solid #334155;
+            border: 2px solid #111;
             position: relative;
             z-index: 2;
         }
 
         .top-cell {
-            border-radius: 2px;
+            border-radius: 1px;
         }
 
         .side-strip {
@@ -482,36 +490,37 @@
             z-index: 3;
         }
         .side-strip.top {
-            top: 3px;
-            left: 16px;
+            top: 4px;
+            left: 18px;
             width: 60px;
             height: 7px;
             grid-template-columns: repeat(3, 1fr);
         }
         .side-strip.bottom {
-            bottom: 3px;
-            left: 16px;
+            bottom: 4px;
+            left: 18px;
             width: 60px;
             height: 7px;
             grid-template-columns: repeat(3, 1fr);
         }
         .side-strip.left {
-            left: 3px;
-            top: 16px;
+            left: 4px;
+            top: 18px;
             width: 7px;
             height: 60px;
             grid-template-rows: repeat(3, 1fr);
         }
         .side-strip.right {
-            right: 3px;
-            top: 16px;
+            right: 4px;
+            top: 18px;
             width: 7px;
             height: 60px;
             grid-template-rows: repeat(3, 1fr);
         }
 
         .strip-seg {
-            border-radius: 1.5px;
+            border: 1px solid #111;
+            border-radius: 1px;
         }
 
         .pll-arrow-svg {
@@ -523,8 +532,8 @@
             pointer-events: none;
         }
 
-        /* Modal chi tiết trường hợp */
-        #case-modal {
+        /* --- MODALS (TRAINING & HISTORY) --- */
+        .modal-backdrop {
             display: none;
             position: fixed;
             inset: 0;
@@ -536,7 +545,7 @@
             padding: 18px;
         }
 
-        #case-modal.open { display: flex; }
+        .modal-backdrop.open { display: flex; }
 
         .modal-box {
             width: 100%;
@@ -657,6 +666,26 @@
             color: #000;
             border-color: var(--accent);
         }
+        .act-btn.danger {
+            background: rgba(255, 23, 68, 0.2);
+            border-color: rgba(255, 23, 68, 0.55);
+            color: #ff8a80;
+        }
+        .act-btn.danger:hover {
+            background: rgba(255, 23, 68, 0.35);
+        }
+
+        .edit-scramble-input {
+            width: 100%;
+            margin-top: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--accent);
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-family: var(--font-timer);
+            font-size: 0.92rem;
+        }
 
         /* --- VIEW 3: VIRTUAL RUBIK + TIMER BÊN CẠNH --- */
         #virtual-view {
@@ -695,7 +724,7 @@
         .virtual-stage {
             flex: 1;
             width: 100%;
-            min-height: 220px;
+            min-height: 210px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -707,12 +736,12 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 6px;
-            margin-top: 8px;
+            margin-top: 6px;
         }
 
         .move-btn {
             font-family: var(--font-timer);
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 700;
             padding: 6px 10px;
             border-radius: 8px;
@@ -725,6 +754,12 @@
         .move-btn:hover {
             background: rgba(0, 229, 255, 0.24);
             border-color: var(--accent);
+        }
+
+        .move-btn.view-rot-btn {
+            background: rgba(74, 222, 128, 0.14);
+            border-color: rgba(74, 222, 128, 0.38);
+            color: #bbf7d0;
         }
 
         .virtual-timer-panel {
@@ -744,16 +779,13 @@
             font-size: clamp(3.4rem, 8vw, 6.2rem);
         }
 
-        /* --- KHỐI RUBIK 3D CÓ XOAY TỪNG MẶT / LỚP CHUẨN TRỤC & CHIỀU --- */
+        /* --- KHỐI RUBIK 3D CHUẨN TÂM --- */
         .cube-scene {
             perspective: 760px;
-            cursor: grab;
             display: flex;
             justify-content: center;
             align-items: center;
         }
-
-        .cube-scene:active { cursor: grabbing; }
 
         .cube-3d-root {
             position: relative;
@@ -765,6 +797,11 @@
             height: 100%;
             position: relative;
             transform-style: preserve-3d;
+            transition: transform 0.22s ease;
+        }
+
+        .cube-pivot.no-anim {
+            transition: none !important;
         }
 
         .face-3d {
@@ -853,7 +890,7 @@
             width: 100%;
             padding: 11px;
             border-radius: 10px;
-            background: rgba(0, 0, 0, 0.55);
+            background: rgba(0, 0, 0, 0.65);
             border: 1px solid rgba(255, 255, 255, 0.2);
             color: #fff;
             font-size: 0.98rem;
@@ -995,7 +1032,8 @@
         <div class="virtual-split">
             <div class="virtual-cube-panel glass-surface">
                 <div class="virtual-stage" id="virtual-3d-host"></div>
-                <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px;">Trắng trên • Xanh lá trước • Kéo chuột xoay góc nhìn</div>
+                <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px;">Trắng trên • Xanh lá trước • Dùng nút xoay góc nhìn & xoay mặt</div>
+                <div class="move-pad" id="virtual-view-pad"></div>
                 <div class="move-pad" id="virtual-move-pad"></div>
             </div>
 
@@ -1033,8 +1071,14 @@
                 <label class="group-label" for="font-select">2. Đổi Font chữ</label>
                 <select id="font-select" onchange="changeFont(this.value)">
                     <option value="'JetBrains Mono', monospace">JetBrains Mono (Chuẩn Timer)</option>
+                    <option value="'Roboto Mono', monospace">Roboto Mono (Công nghệ)</option>
+                    <option value="'Fira Code', monospace">Fira Code (Lập trình)</option>
                     <option value="'Orbitron', sans-serif">Orbitron (Kỹ thuật số)</option>
-                    <option value="'Poppins', sans-serif">Poppins (Hiện đại)</option>
+                    <option value="'Rajdhani', sans-serif">Rajdhani (Thể thao điện tử)</option>
+                    <option value="'Space Grotesk', sans-serif">Space Grotesk (Hiện đại sắc nét)</option>
+                    <option value="'Poppins', sans-serif">Poppins (Tròn trịa)</option>
+                    <option value="'Montserrat', sans-serif">Montserrat (Mạnh mẽ)</option>
+                    <option value="'Oswald', sans-serif">Oswald (Cao gọn)</option>
                     <option value="'Inter', sans-serif">Inter (Tối giản)</option>
                 </select>
             </div>
@@ -1073,7 +1117,7 @@
     </section>
 
     <!-- MODAL CHI TIẾT TRAINING -->
-    <div id="case-modal" onclick="closeCaseModal()">
+    <div id="case-modal" class="modal-backdrop" onclick="closeCaseModal()">
         <div class="modal-box" onclick="event.stopPropagation()">
             <button class="modal-close" onclick="closeCaseModal()">✕</button>
             <h3 id="modal-title" style="font-size: 1.3rem; color: var(--accent);"></h3>
@@ -1099,7 +1143,39 @@
             <div class="anim-controls">
                 <button class="act-btn accent" onclick="runModalAnimation('solve')">▶ Chạy công thức giải</button>
                 <button class="act-btn" onclick="runModalAnimation('setup')">↺ Chạy công thức setup</button>
-                <button class="act-btn" onclick="resetModalCubeToCase()">Reset trường hợp (Vàng trên)</button>
+                <button class="act-btn" onclick="resetModalCubeToCase()">Reset trường hợp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHI TIẾT LỊCH SỬ GIẢI -->
+    <div id="history-modal" class="modal-backdrop" onclick="closeHistoryModal()">
+        <div class="modal-box" style="max-width: 560px;" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-right:36px;">
+                <h3 id="hmodal-title" style="font-size: 1.25rem; color: var(--accent);"></h3>
+                <button class="act-btn danger" id="hmodal-delete-btn" onclick="deleteSelectedSolve()">🗑️ Xoá</button>
+            </div>
+
+            <div class="modal-grid" style="margin: 14px 0;">
+                <div class="modal-left" style="min-height: 150px;">
+                    <div id="hmodal-net-box"></div>
+                    <div style="font-size: 0.75rem; color: #94a3b8;">Hình Scramble</div>
+                </div>
+                <div class="modal-left" style="min-height: 150px; align-items: stretch; justify-content: flex-start;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="info-label" style="margin:0;">Scramble</span>
+                        <button class="mini-btn" id="hmodal-edit-toggle-btn" onclick="toggleEditScramble()">Edit</button>
+                    </div>
+                    <div id="hmodal-scramble-text" class="info-alg" style="margin-top:8px; line-height:1.45;"></div>
+                    <div id="hmodal-edit-area" style="display:none; margin-top:6px;">
+                        <input type="text" id="hmodal-scramble-input" class="edit-scramble-input" placeholder="Nhập scramble mới...">
+                        <div class="anim-controls" style="margin-top:8px;">
+                            <button class="act-btn accent" onclick="saveEditedScramble()">Lưu</button>
+                            <button class="act-btn" onclick="toggleEditScramble(false)">Huỷ</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1205,7 +1281,7 @@
         }
 
         function parseMoves(algStr) {
-            return algStr
+            return (algStr || '')
                 .replace(/[()]/g, ' ')
                 .replace(/([RLUDFBMxyz])w/g, '$1')
                 .trim()
@@ -1262,9 +1338,9 @@
         }
 
         /* =========================================================
-           2. KHỐI RUBIK 3D CÓ ANIMATION XOAY MẶT CHUẨN TRỤC & CHIỀU
+           2. KHỐI RUBIK 3D CHUẨN TÂM (HỖ TRỢ ANIMATION HOẶC TỨC THÌ)
            ========================================================= */
-        function createFaceAnimated3DCube(hostEl, size = 150, initRx = -28, initRy = -38) {
+        function create3DCube(hostEl, { size = 150, initRx = -28, initRy = -38, enableAnim = true, enableDrag = true } = {}) {
             hostEl.innerHTML = '';
             const scene = document.createElement('div');
             scene.className = 'cube-scene';
@@ -1277,8 +1353,9 @@
             root.style.height = size + 'px';
 
             const pivot = document.createElement('div');
-            pivot.className = 'cube-pivot';
-            pivot.style.transform = `rotateX(${initRx}deg) rotateY(${initRy}deg)`;
+            pivot.className = 'cube-pivot' + (enableAnim ? '' : ' no-anim');
+            let rx = initRx, ry = initRy;
+            pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
 
             const half = size / 2;
             const faceTransforms = {
@@ -1323,17 +1400,18 @@
             scene.appendChild(root);
             hostEl.appendChild(scene);
 
-            // Kéo chuột xoay góc nhìn
-            let dragging = false, px = 0, py = 0, rx = initRx, ry = initRy;
-            scene.addEventListener('mousedown', (e) => { dragging = true; px = e.clientX; py = e.clientY; });
-            window.addEventListener('mousemove', (e) => {
-                if (!dragging) return;
-                ry += (e.clientX - px) * 0.8;
-                rx -= (e.clientY - py) * 0.8;
-                px = e.clientX; py = e.clientY;
-                pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-            });
-            window.addEventListener('mouseup', () => dragging = false);
+            if (enableDrag) {
+                let dragging = false, px = 0, py = 0;
+                scene.addEventListener('mousedown', (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+                window.addEventListener('mousemove', (e) => {
+                    if (!dragging) return;
+                    ry += (e.clientX - px) * 0.8;
+                    rx -= (e.clientY - py) * 0.8;
+                    px = e.clientX; py = e.clientY;
+                    pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+                });
+                window.addEventListener('mouseup', () => dragging = false);
+            }
 
             let currentState = createSolvedCube();
             let animQueue = Promise.resolve();
@@ -1351,25 +1429,25 @@
                 paintState(currentState);
             }
 
-            function makeFaceClone(faceKey, colorsArr) {
-                const el = document.createElement('div');
-                el.className = 'face-3d';
-                el.style.width = size + 'px';
-                el.style.height = size + 'px';
-                el.style.gap = Math.max(2, Math.round(size * 0.025)) + 'px';
-                el.style.padding = Math.max(3, Math.round(size * 0.035)) + 'px';
-                el.style.borderRadius = Math.max(5, Math.round(size * 0.05)) + 'px';
-                el.style.transform = faceTransforms[faceKey];
-                colorsArr.forEach(col => {
-                    const st = document.createElement('div');
-                    st.className = 'sticker';
-                    st.style.backgroundColor = COLORS[col] || col;
-                    el.appendChild(st);
-                });
-                return el;
+            function rotateView(dRx, dRy) {
+                rx += dRx;
+                ry += dRy;
+                pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
             }
 
-            function runSingleFaceAnimation(token, duration = 240) {
+            function resetView(newRx = initRx, newRy = initRy) {
+                rx = newRx;
+                ry = newRy;
+                pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+            }
+
+            function runSingleFaceAnimation(token, duration = 220) {
+                if (!enableAnim) {
+                    applyMoveToken(currentState, token);
+                    paintState(currentState);
+                    return Promise.resolve();
+                }
+
                 return new Promise(resolve => {
                     const base = token[0];
                     const mod = token.slice(1);
@@ -1388,19 +1466,34 @@
                     if (faceEls[targetFace]) faceEls[targetFace].style.opacity = '0';
 
                     animLayer.innerHTML = '';
-                    const cloneEl = makeFaceClone(targetFace, currentState[targetFace]);
-                    animLayer.appendChild(cloneEl);
+                    const rotShell = document.createElement('div');
+                    rotShell.style.position = 'absolute';
+                    rotShell.style.left = '50%';
+                    rotShell.style.top = '50%';
+                    rotShell.style.width = '0px';
+                    rotShell.style.height = '0px';
+                    rotShell.style.transformStyle = 'preserve-3d';
 
-                    // Xoay quanh tâm mặt bằng cách dùng wrapper đặt tại gốc tọa độ khối
-                    const wrapper = document.createElement('div');
-                    wrapper.style.position = 'absolute';
-                    wrapper.style.width = size + 'px';
-                    wrapper.style.height = size + 'px';
-                    wrapper.style.transformStyle = 'preserve-3d';
+                    const cloneEl = document.createElement('div');
+                    cloneEl.className = 'face-3d';
+                    cloneEl.style.width = size + 'px';
+                    cloneEl.style.height = size + 'px';
+                    cloneEl.style.left = (-half) + 'px';
+                    cloneEl.style.top = (-half) + 'px';
+                    cloneEl.style.gap = Math.max(2, Math.round(size * 0.025)) + 'px';
+                    cloneEl.style.padding = Math.max(3, Math.round(size * 0.035)) + 'px';
+                    cloneEl.style.borderRadius = Math.max(5, Math.round(size * 0.05)) + 'px';
+                    cloneEl.style.transform = faceTransforms[targetFace];
 
-                    animLayer.removeChild(cloneEl);
-                    wrapper.appendChild(cloneEl);
-                    animLayer.appendChild(wrapper);
+                    currentState[targetFace].forEach(col => {
+                        const st = document.createElement('div');
+                        st.className = 'sticker';
+                        st.style.backgroundColor = COLORS[col] || col;
+                        cloneEl.appendChild(st);
+                    });
+
+                    rotShell.appendChild(cloneEl);
+                    animLayer.appendChild(rotShell);
 
                     let rotAxis = 'rotateY';
                     let axisSign = 1;
@@ -1411,9 +1504,9 @@
                     else if (base === 'F') { rotAxis = 'rotateZ'; axisSign = 1; }
                     else if (base === 'B') { rotAxis = 'rotateZ'; axisSign = -1; }
 
-                    wrapper.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+                    rotShell.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
                     requestAnimationFrame(() => {
-                        wrapper.style.transform = `${rotAxis}(${deg * axisSign}deg)`;
+                        rotShell.style.transform = `${rotAxis}(${deg * axisSign}deg)`;
                     });
 
                     setTimeout(() => {
@@ -1426,25 +1519,120 @@
                 });
             }
 
-            function playSequence(tokens, duration = 240) {
+            function playSequence(tokens, duration = 220) {
+                if (!enableAnim) {
+                    tokens.forEach(tok => applyMoveToken(currentState, tok));
+                    paintState(currentState);
+                    return Promise.resolve();
+                }
                 tokens.forEach(tok => {
                     animQueue = animQueue.then(async () => {
                         await runSingleFaceAnimation(tok, duration);
-                        await new Promise(r => setTimeout(r, 40));
+                        await new Promise(r => setTimeout(r, 35));
                     });
                 });
                 return animQueue;
             }
 
             setState(currentState);
-            return { setState, playSequence, getState: () => cloneCube(currentState) };
+            return { setState, playSequence, rotateView, resetView, getState: () => cloneCube(currentState) };
         }
 
 
         /* =========================================================
-           3. TIMER CONTROLLER (CHỈ SPACE DỪNG Ở VIRTUAL TIMER)
+           3. LỊCH SỬ GIẢI + BẢNG CHI TIẾT (SCRAMBLE, HÌNH, XOÁ, EDIT)
            ========================================================= */
-        function createSmartTimer({ timerEl, statusEl, areaEl, historyEl, isActiveTabFn, onFinishCallback, spaceOnlyStop = false }) {
+        let currentScrambleValue = '';
+        let historyRecords = []; // { id, source, timeText, scramble }
+        let selectedHistoryId = null;
+
+        function renderHistoryBar(source, containerEl) {
+            containerEl.innerHTML = '<span style="color: #94a3b8;">Lịch sử:</span>';
+            historyRecords
+                .filter(r => r.source === source)
+                .forEach((rec, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'solve-item';
+                    item.textContent = `#${idx + 1}: ${rec.timeText}`;
+                    item.onclick = (e) => {
+                        e.stopPropagation();
+                        openHistoryModal(rec.id);
+                    };
+                    containerEl.appendChild(item);
+                });
+            containerEl.scrollLeft = containerEl.scrollWidth;
+        }
+
+        function appendHistoryRecord(source, timeText, scrambleText, containerEl) {
+            historyRecords.push({
+                id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                source,
+                timeText,
+                scramble: scrambleText
+            });
+            renderHistoryBar(source, containerEl);
+        }
+
+        function openHistoryModal(id) {
+            const rec = historyRecords.find(r => r.id === id);
+            if (!rec) return;
+            selectedHistoryId = id;
+
+            document.getElementById('hmodal-title').textContent = `Kết quả: ${rec.timeText}`;
+            document.getElementById('hmodal-scramble-text').textContent = rec.scramble;
+            document.getElementById('hmodal-scramble-input').value = rec.scramble;
+            toggleEditScramble(false);
+
+            const c = createSolvedCube();
+            parseMoves(rec.scramble).forEach(m => applyMoveToken(c, m));
+            renderFullNetToElement(c, document.getElementById('hmodal-net-box'), 22);
+
+            document.getElementById('history-modal').classList.add('open');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.remove('open');
+            selectedHistoryId = null;
+        }
+
+        function toggleEditScramble(show = null) {
+            const editArea = document.getElementById('hmodal-edit-area');
+            const textEl = document.getElementById('hmodal-scramble-text');
+            const nextShow = show === null ? editArea.style.display === 'none' : show;
+            editArea.style.display = nextShow ? 'block' : 'none';
+            textEl.style.display = nextShow ? 'none' : 'block';
+            if (nextShow) document.getElementById('hmodal-scramble-input').focus();
+        }
+
+        function saveEditedScramble() {
+            const rec = historyRecords.find(r => r.id === selectedHistoryId);
+            if (!rec) return;
+            const updated = document.getElementById('hmodal-scramble-input').value.trim();
+            if (!updated) return;
+            rec.scramble = updated;
+            document.getElementById('hmodal-scramble-text').textContent = updated;
+            toggleEditScramble(false);
+
+            const c = createSolvedCube();
+            parseMoves(updated).forEach(m => applyMoveToken(c, m));
+            renderFullNetToElement(c, document.getElementById('hmodal-net-box'), 22);
+        }
+
+        function deleteSelectedSolve() {
+            if (!selectedHistoryId) return;
+            const rec = historyRecords.find(r => r.id === selectedHistoryId);
+            const src = rec ? rec.source : null;
+            historyRecords = historyRecords.filter(r => r.id !== selectedHistoryId);
+            closeHistoryModal();
+            if (src === 'main') renderHistoryBar('main', document.getElementById('main-history'));
+            if (src === 'virtual') renderHistoryBar('virtual', document.getElementById('virtual-history'));
+        }
+
+
+        /* =========================================================
+           4. TIMER CONTROLLER
+           ========================================================= */
+        function createSmartTimer({ timerEl, statusEl, areaEl, historyEl, sourceName, isActiveTabFn, getScrambleFn, onFinishCallback, spaceOnlyStop = false }) {
             let state = 'IDLE';
             let inspectionInterval = null;
             let solveInterval = null;
@@ -1452,22 +1640,12 @@
             let inspectionStartTime = 0;
             let solveStartTime = 0;
             let penalty = 0;
-            let solveCount = 0;
 
             function formatTime(sec) {
                 if (sec < 60) return sec.toFixed(2);
                 let m = Math.floor(sec / 60);
                 let s = (sec % 60).toFixed(2);
                 return `${m}:${s.padStart(5, '0')}`;
-            }
-
-            function addHistory(res) {
-                solveCount++;
-                const item = document.createElement('div');
-                item.className = 'solve-item';
-                item.textContent = `#${solveCount}: ${res}`;
-                historyEl.appendChild(item);
-                historyEl.scrollLeft = historyEl.scrollWidth;
             }
 
             function startInspection() {
@@ -1532,7 +1710,7 @@
                 }
 
                 statusEl.textContent = 'Nhấn Space: 15s nhìn • Giữ Space tới xanh & thả: Chạy ngay';
-                addHistory(displayResult);
+                appendHistoryRecord(sourceName, displayResult, getScrambleFn(), historyEl);
                 if (onFinishCallback) onFinishCallback();
             }
 
@@ -1637,9 +1815,11 @@
 
 
         /* =========================================================
-           4. MAIN TIMER & SCRAMBLE 2D / 3D
+           5. MAIN TIMER & SCRAMBLE 2D / 3D
            ========================================================= */
-        const preview3DCube = createFaceAnimated3DCube(document.getElementById('preview-3d-host'), 104);
+        const preview3DCube = create3DCube(document.getElementById('preview-3d-host'), { size: 104, enableAnim: true, enableDrag: true });
+        let latestMainScramble = '';
+        let latestVirtualScramble = '';
 
         function randomScramble20() {
             const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
@@ -1660,6 +1840,7 @@
 
         function generateMainScramble() {
             const str = randomScramble20();
+            latestMainScramble = str;
             document.getElementById('main-scramble').textContent = str;
             const c = createSolvedCube();
             parseMoves(str).forEach(m => applyMoveToken(c, m));
@@ -1679,14 +1860,16 @@
             statusEl: document.getElementById('main-status'),
             areaEl: document.getElementById('main-timer-area'),
             historyEl: document.getElementById('main-history'),
+            sourceName: 'main',
             isActiveTabFn: () => document.getElementById('timer-view').classList.contains('active'),
+            getScrambleFn: () => latestMainScramble,
             onFinishCallback: generateMainScramble,
             spaceOnlyStop: false
         });
 
 
         /* =========================================================
-           5. FULL TRAINING DATA (57 OLL, 21 PLL, F2L, CROSS NÂNG CAO)
+           6. FULL TRAINING DATA (57 OLL, 21 PLL, F2L, CROSS NÂNG CAO)
            ========================================================= */
         const TRAINING_DATA = {
             OLL: [
@@ -1749,27 +1932,27 @@
                 { name: 'OLL 57 (Dot)', alg: "(R U R' U') M' (U R U' r')" }
             ],
             PLL: [
-                { name: 'Aa Perm', alg: "x (R' U R') D2 (R U' R') D2 R2 x'", sideBorder: { top: ['#009b48','#ffd500','#b90000'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 22, y2: 22 }] },
-                { name: 'Ab Perm', alg: "x R2 D2 (R U R') D2 (R U' R) x'", sideBorder: { top: ['#0045ad','#ffd500','#ff5900'], right: ['#009b48','#ffd500','#b90000'], bottom: ['#b90000','#ffd500','#0045ad'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 68, y1: 22, x2: 22, y2: 22 }, { x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 68, y2: 22 }] },
-                { name: 'E Perm', alg: "x' (R U' R') D (R U R') D' (R U R') D (R U' R') D' x", sideBorder: { top: ['#009b48','#ffd500','#0045ad'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#009b48'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 22, y2: 68 }] },
-                { name: 'F Perm', alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", sideBorder: { top: ['#009b48','#ffd500','#009b48'], right: ['#b90000','#ffd500','#b90000'], bottom: ['#0045ad','#ffd500','#0045ad'], left: ['#ff5900','#ffd500','#ff5900'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 20, y2: 46 }] },
-                { name: 'Ga Perm', alg: "R2 u R' U R' U' R u' R2 y' R' U R", sideBorder: { top: ['#009b48','#ffd500','#b90000'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 50, y1: 20, x2: 70, y2: 46 }] },
-                { name: 'Gb Perm', alg: "R' U' R y R2 u R' U R U' R u' R2", sideBorder: { top: ['#009b48','#ffd500','#0045ad'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#b90000'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 50, y1: 70, x2: 70, y2: 46 }] },
-                { name: 'Gc Perm', alg: "R2 u' R U' R U R' u R2 y R U' R'", sideBorder: { top: ['#009b48','#ffd500','#ff5900'], right: ['#b90000','#ffd500','#009b48'], bottom: ['#0045ad','#ffd500','#b90000'], left: ['#ff5900','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 68, x2: 22, y2: 68 }, { x1: 50, y1: 70, x2: 20, y2: 46 }] },
-                { name: 'Gd Perm', alg: "R U R' y' R2 u' R U' R' U R' u R2", sideBorder: { top: ['#009b48','#ffd500','#b90000'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 50, y1: 20, x2: 20, y2: 46 }] },
-                { name: 'H Perm', alg: "M2 U M2 U2 M2 U M2", sideBorder: { top: ['#0045ad','#ffd500','#0045ad'], right: ['#ff5900','#ffd500','#ff5900'], bottom: ['#009b48','#ffd500','#009b48'], left: ['#b90000','#ffd500','#b90000'] }, arrows: [{ x1: 46, y1: 20, x2: 46, y2: 70 }, { x1: 20, y1: 46, x2: 70, y2: 46 }] },
-                { name: 'Ja Perm', alg: "x R2 F R F' R U2 r' U r U2 x'", sideBorder: { top: ['#009b48','#ffd500','#009b48'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 46, y2: 70 }] },
-                { name: 'Jb Perm', alg: "(R U R' F') (R U R' U') (R' F) (R2 U' R') U'", sideBorder: { top: ['#009b48','#ffd500','#009b48'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#0045ad'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 20, x2: 72, y2: 46 }] },
-                { name: 'Na Perm', alg: "R U R' U (R U R' F') (R U R' U') (R' F) (R2 U' R') U2 (R U' R')", sideBorder: { top: ['#009b48','#ffd500','#0045ad'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#009b48'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 20, x2: 46, y2: 70 }] },
-                { name: 'Nb Perm', alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", sideBorder: { top: ['#009b48','#ffd500','#0045ad'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#009b48'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 22, y2: 68 }, { x1: 20, y1: 46, x2: 70, y2: 46 }] },
-                { name: 'Ra Perm', alg: "R U' R' U' R U R D R' U' R D' R' U2 R'", sideBorder: { top: ['#009b48','#ffd500','#b90000'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 46, y2: 20 }] },
-                { name: 'Rb Perm', alg: "R2 F R U R U' R' F' R U2 R' U2 R", sideBorder: { top: ['#009b48','#ffd500','#009b48'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 46, y1: 20, x2: 72, y2: 46 }] },
-                { name: 'T Perm', alg: "(R U R' U') (R' F) (R2 U' R' U') (R U R' F')", sideBorder: { top: ['#009b48','#ffd500','#009b48'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#0045ad'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 20, y2: 46 }] },
-                { name: 'Ua Perm', alg: "M2 U M U2 M' U M2", sideBorder: { top: ['#009b48','#ffd500','#009b48'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#0045ad'], left: ['#ff5900','#ffd500','#ff5900'] }, arrows: [{ x1: 46, y1: 20, x2: 72, y2: 46 }, { x1: 72, y1: 46, x2: 46, y2: 70 }, { x1: 46, y1: 70, x2: 46, y2: 20 }] },
-                { name: 'Ub Perm', alg: "M2 U' M U2 M' U' M2", sideBorder: { top: ['#009b48','#ffd500','#009b48'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#0045ad'], left: ['#ff5900','#ffd500','#ff5900'] }, arrows: [{ x1: 46, y1: 70, x2: 72, y2: 46 }, { x1: 72, y1: 46, x2: 46, y2: 20 }, { x1: 46, y1: 20, x2: 46, y2: 70 }] },
-                { name: 'V Perm', alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", sideBorder: { top: ['#009b48','#ffd500','#0045ad'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#009b48'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 20, y2: 46 }] },
-                { name: 'Y Perm', alg: "F (R U' R' U') (R U R' F') (R U R' U') (R' F R F')", sideBorder: { top: ['#009b48','#ffd500','#0045ad'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#0045ad','#ffd500','#009b48'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 70, x2: 72, y2: 46 }] },
-                { name: 'Z Perm', alg: "M' U M2 U M2 U M' U2 M2", sideBorder: { top: ['#009b48','#ffd500','#b90000'], right: ['#b90000','#ffd500','#009b48'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#0045ad'] }, arrows: [{ x1: 46, y1: 20, x2: 72, y2: 46 }, { x1: 20, y1: 46, x2: 46, y2: 70 }] }
+                { name: 'Aa Perm', alg: "x (R' U R') D2 (R U' R') D2 R2 x'", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#0045ad','#0045ad','#0045ad'], left: ['#0045ad','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 22, y2: 22 }] },
+                { name: 'Ab Perm', alg: "x R2 D2 (R U R') D2 (R U' R) x'", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#b90000','#ffd500','#009b48'], bottom: ['#0045ad','#0045ad','#0045ad'], left: ['#009b48','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 22, y2: 22 }, { x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 68, y2: 22 }] },
+                { name: 'E Perm', alg: "x' (R U' R') D (R U R') D' (R U R') D (R U' R') D' x", sideBorder: { top: ['#ff5900','#ffd500','#009b48'], right: ['#0045ad','#ffd500','#b90000'], bottom: ['#009b48','#ffd500','#ff5900'], left: ['#b90000','#ffd500','#0045ad'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 22, y2: 68 }] },
+                { name: 'F Perm', alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#009b48','#ffd500','#b90000'], bottom: ['#b90000','#0045ad','#009b48'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 20, y2: 46 }] },
+                { name: 'Ga Perm', alg: "R2 u R' U R' U' R u' R2 y' R' U R", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#0045ad','#ff5900'], bottom: ['#ff5900','#ffd500','#0045ad'], left: ['#0045ad','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 50, y1: 20, x2: 70, y2: 46 }] },
+                { name: 'Gb Perm', alg: "R' U' R y R2 u R' U R U' R u' R2", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#ff5900','#ffd500','#0045ad'], left: ['#0045ad','#009b48','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 50, y1: 70, x2: 70, y2: 46 }] },
+                { name: 'Gc Perm', alg: "R2 u' R U' R U R' u R2 y R U' R'", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#ff5900','#0045ad','#b90000'], left: ['#0045ad','#ffd500','#ff5900'] }, arrows: [{ x1: 68, y1: 68, x2: 22, y2: 68 }, { x1: 50, y1: 70, x2: 20, y2: 46 }] },
+                { name: 'Gd Perm', alg: "R U R' y' R2 u' R U' R' U R' u R2", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#009b48','#0045ad'], bottom: ['#ff5900','#ffd500','#b90000'], left: ['#0045ad','#ffd500','#ff5900'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 50, y1: 20, x2: 20, y2: 46 }] },
+                { name: 'H Perm', alg: "M2 U M2 U2 M2 U M2", sideBorder: { top: ['#ff5900','#0045ad','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#0045ad','#b90000'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 46, y1: 20, x2: 46, y2: 70 }, { x1: 20, y1: 46, x2: 70, y2: 46 }] },
+                { name: 'Ja Perm', alg: "x R2 F R F' R U2 r' U r U2 x'", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#b90000','#b90000'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 46, y2: 70 }] },
+                { name: 'Jb Perm', alg: "(R U R' F') (R U R' U') (R' F) (R2 U' R') U'", sideBorder: { top: ['#0045ad','#0045ad','#0045ad'], right: ['#b90000','#b90000','#b90000'], bottom: ['#009b48','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 20, x2: 72, y2: 46 }] },
+                { name: 'Na Perm', alg: "R U R' U (R U R' F') (R U R' U') (R' F) (R2 U' R') U2 (R U' R')", sideBorder: { top: ['#ff5900','#009b48','#b90000'], right: ['#0045ad','#ffd500','#0045ad'], bottom: ['#b90000','#0045ad','#ff5900'], left: ['#009b48','#ffd500','#009b48'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 20, x2: 46, y2: 70 }] },
+                { name: 'Nb Perm', alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", sideBorder: { top: ['#ff5900','#0045ad','#b90000'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#009b48','#ff5900'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 22, y2: 68 }, { x1: 20, y1: 46, x2: 70, y2: 46 }] },
+                { name: 'Ra Perm', alg: "R U' R' U' R U R D R' U' R D' R' U2 R'", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#ff5900','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 46, y2: 20 }] },
+                { name: 'Rb Perm', alg: "R2 F R U R U' R' F' R U2 R' U2 R", sideBorder: { top: ['#b90000','#b90000','#b90000'], right: ['#009b48','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#009b48','#0045ad'] }, arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 46, y1: 20, x2: 72, y2: 46 }] },
+                { name: 'T Perm', alg: "(R U R' U') (R' F) (R2 U' R' U') (R U R' F')", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#009b48','#0045ad','#b90000'], bottom: ['#b90000','#ffd500','#009b48'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 20, y2: 46 }] },
+                { name: 'Ua Perm', alg: "M2 U M U2 M' U M2", sideBorder: { top: ['#ff5900','#0045ad','#ff5900'], right: ['#009b48','#ff5900','#009b48'], bottom: ['#b90000','#b90000','#b90000'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 46, y1: 20, x2: 72, y2: 46 }, { x1: 72, y1: 46, x2: 46, y2: 70 }, { x1: 46, y1: 70, x2: 46, y2: 20 }] },
+                { name: 'Ub Perm', alg: "M2 U' M U2 M' U' M2", sideBorder: { top: ['#ff5900','#009b48','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#b90000','#b90000'], left: ['#0045ad','#ff5900','#0045ad'] }, arrows: [{ x1: 46, y1: 70, x2: 72, y2: 46 }, { x1: 72, y1: 46, x2: 46, y2: 20 }, { x1: 46, y1: 20, x2: 46, y2: 70 }] },
+                { name: 'V Perm', alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", sideBorder: { top: ['#ff5900','#ffd500','#009b48'], right: ['#0045ad','#ffd500','#b90000'], bottom: ['#009b48','#ffd500','#ff5900'], left: ['#b90000','#ffd500','#0045ad'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 20, y2: 46 }] },
+                { name: 'Y Perm', alg: "F (R U' R' U') (R U R' F') (R U R' U') (R' F R F')", sideBorder: { top: ['#ff5900','#ffd500','#0045ad'], right: ['#009b48','#ffd500','#b90000'], bottom: ['#b90000','#ffd500','#009b48'], left: ['#0045ad','#ffd500','#ff5900'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 70, x2: 72, y2: 46 }] },
+                { name: 'Z Perm', alg: "M' U M2 U M2 U M' U2 M2", sideBorder: { top: ['#ff5900','#009b48','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#0045ad','#b90000'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 46, y1: 20, x2: 72, y2: 46 }, { x1: 20, y1: 46, x2: 46, y2: 70 }] }
             ],
             F2L: [
                 { name: 'F2L 01 (Cơ bản R)', alg: "U R U' R'" },
@@ -1799,7 +1982,7 @@
 
         let currentCategory = 'OLL';
         let activeModalItem = null;
-        const modal3DCube = createFaceAnimated3DCube(document.getElementById('modal-3d-host'), 132);
+        const modal3DCube = create3DCube(document.getElementById('modal-3d-host'), { size: 132, enableAnim: true, enableDrag: true });
 
         function selectCategory(cat, btnEl) {
             currentCategory = cat;
@@ -1808,44 +1991,55 @@
             renderTrainingCases();
         }
 
-        // Tính trạng thái khối có mặt vàng (Y) ở trên sau khi áp dụng Setup (đảo ngược công thức giải)
-        function getCaseCubeState(algStr) {
+        // Tạo trạng thái OLL chuẩn giống ảnh 1 (mặt U có ô vàng và xám, các mặt bên mặc định xám)
+        function getOllDiagramState(algStr) {
             const c = {
                 U: Array(9).fill('Y'),
-                D: Array(9).fill('U'),
-                F: Array(9).fill('F'),
-                B: Array(9).fill('B'),
-                R: Array(9).fill('R'),
-                L: Array(9).fill('L')
+                D: Array(9).fill('GREY'),
+                F: Array(9).fill('GREY'),
+                B: Array(9).fill('GREY'),
+                R: Array(9).fill('GREY'),
+                L: Array(9).fill('GREY')
             };
             parseMoves(invertAlgorithm(algStr)).forEach(m => applyMoveToken(c, m));
             return c;
+        }
+
+        // Tạo trạng thái F2L giống ảnh 3 (nền xám #334155, nổi bật cặp góc/cạnh F2L)
+        function getF2lDiagramState() {
+            return {
+                U: Array(9).fill('GREY'),
+                D: Array(9).fill('GREY'),
+                F: ['GREY','GREY','GREY', 'GREY','GREY','F', 'GREY','GREY','F'],
+                B: Array(9).fill('GREY'),
+                R: ['GREY','GREY','GREY', 'R','GREY','GREY', 'R','GREY','GREY'],
+                L: ['GREY','GREY','GREY', 'R','GREY','GREY', 'R','GREY','GREY']
+            };
         }
 
         function buildCaseDiagramElement(category, item, scale = 1) {
             const wrap = document.createElement('div');
 
             if (category === 'OLL') {
-                const c = getCaseCubeState(item.alg);
+                const c = getOllDiagramState(item.alg);
                 const box = document.createElement('div');
                 box.className = 'top-only-diagram';
                 box.style.transform = `scale(${scale})`;
 
-                // Viền 4 cạnh quanh mặt vàng (phản ánh màu vàng ở các cạnh liền kề)
-                const strips = {
-                    top: [c.B[8], c.B[7], c.B[6]],
-                    bottom: [c.F[0], c.F[1], c.F[2]],
-                    left: [c.L[0], c.L[1], c.L[2]],
-                    right: [c.R[2], c.R[1], c.R[0]]
-                };
+                // Đánh dấu những sticker vàng bị đẩy ra viền 4 cạnh xung quanh mặt U
+                const topStrip = [c.B[8] === 'Y' ? 'Y' : 'GREY', c.B[7] === 'Y' ? 'Y' : 'GREY', c.B[6] === 'Y' ? 'Y' : 'GREY'];
+                const botStrip = [c.F[0] === 'Y' ? 'Y' : 'GREY', c.F[1] === 'Y' ? 'Y' : 'GREY', c.F[2] === 'Y' ? 'Y' : 'GREY'];
+                const leftStrip = [c.L[0] === 'Y' ? 'Y' : 'GREY', c.L[1] === 'Y' ? 'Y' : 'GREY', c.L[2] === 'Y' ? 'Y' : 'GREY'];
+                const rightStrip = [c.R[2] === 'Y' ? 'Y' : 'GREY', c.R[1] === 'Y' ? 'Y' : 'GREY', c.R[0] === 'Y' ? 'Y' : 'GREY'];
 
+                const stripMap = { top: topStrip, bottom: botStrip, left: leftStrip, right: rightStrip };
                 ['top', 'bottom', 'left', 'right'].forEach(side => {
                     const strip = document.createElement('div');
                     strip.className = `side-strip ${side}`;
-                    strips[side].forEach(col => {
+                    stripMap[side].forEach(col => {
                         const seg = document.createElement('div');
                         seg.className = 'strip-seg';
-                        seg.style.backgroundColor = col === 'Y' ? '#ffd500' : '#475569';
+                        seg.style.backgroundColor = COLORS[col] || COLORS.GREY;
                         strip.appendChild(seg);
                     });
                     box.appendChild(strip);
@@ -1856,7 +2050,7 @@
                 c.U.forEach(col => {
                     const cell = document.createElement('div');
                     cell.className = 'top-cell';
-                    cell.style.backgroundColor = col === 'Y' ? '#ffd500' : '#334155';
+                    cell.style.backgroundColor = col === 'Y' ? COLORS.Y : COLORS.GREY;
                     grid.appendChild(cell);
                 });
                 box.appendChild(grid);
@@ -1869,7 +2063,6 @@
                 box.className = 'top-only-diagram';
                 box.style.transform = `scale(${scale})`;
 
-                // Viền màu các cạnh/góc xung quanh mặt PLL
                 const b = item.sideBorder || {
                     top: ['#009b48','#ffd500','#b90000'],
                     right: ['#b90000','#ffd500','#0045ad'],
@@ -1894,18 +2087,19 @@
                 for (let i = 0; i < 9; i++) {
                     const cell = document.createElement('div');
                     cell.className = 'top-cell';
-                    cell.style.backgroundColor = '#ffd500';
+                    cell.style.backgroundColor = COLORS.Y;
                     grid.appendChild(cell);
                 }
                 box.appendChild(grid);
 
                 const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                svg.setAttribute('viewBox', '0 0 92 92');
+                svg.setAttribute('viewBox', '0 0 96 96');
                 svg.classList.add('pll-arrow-svg');
 
                 const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
                 const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
-                marker.setAttribute('id', 'arr-head-' + Math.random().toString(36).slice(2, 7));
+                const mId = 'arr-head-' + Math.random().toString(36).slice(2, 7);
+                marker.setAttribute('id', mId);
                 marker.setAttribute('markerWidth', '5.5');
                 marker.setAttribute('markerHeight', '5.5');
                 marker.setAttribute('refX', '4');
@@ -1913,7 +2107,7 @@
                 marker.setAttribute('orient', 'auto');
                 const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
                 poly.setAttribute('points', '0 0, 5.5 2.75, 0 5.5');
-                poly.setAttribute('fill', '#0f172a');
+                poly.setAttribute('fill', '#111111');
                 marker.appendChild(poly);
                 defs.appendChild(marker);
                 svg.appendChild(defs);
@@ -1924,9 +2118,9 @@
                     line.setAttribute('y1', a.y1);
                     line.setAttribute('x2', a.x2);
                     line.setAttribute('y2', a.y2);
-                    line.setAttribute('stroke', '#0f172a');
+                    line.setAttribute('stroke', '#111111');
                     line.setAttribute('stroke-width', '3');
-                    line.setAttribute('marker-end', `url(#${marker.id})`);
+                    line.setAttribute('marker-end', `url(#${mId})`);
                     svg.appendChild(line);
                 });
 
@@ -1936,17 +2130,24 @@
             }
 
             if (category === 'F2L') {
-                // Hình F2L dạng Rubik 3D
-                const f2lState = getCaseCubeState(item.alg);
-                f2lState.F[5] = 'HI'; f2lState.F[8] = 'HI';
-                f2lState.R[3] = 'HI'; f2lState.R[6] = 'HI';
-                const mini3D = createFaceAnimated3DCube(wrap, Math.round(78 * scale), -26, -36);
+                const f2lState = getF2lDiagramState();
+                // Góc F2L nổi bật màu trắng/đỏ/xanh lá theo đúng ảnh 3
+                f2lState.U[8] = 'R';
+                f2lState.F[2] = 'U';
+                f2lState.R[0] = 'F';
+                const mini3D = create3DCube(wrap, {
+                    size: Math.round(80 * scale),
+                    initRx: -25,
+                    initRy: -35,
+                    enableAnim: false,
+                    enableDrag: false
+                });
                 mini3D.setState(f2lState);
                 return wrap;
             }
 
             // CROSS nâng cao
-            const crossState = getCaseCubeState(item.alg);
+            const crossState = createSolvedCube();
             crossState.F[7] = 'HI'; crossState.R[5] = 'HI'; crossState.L[3] = 'HI'; crossState.B[1] = 'HI';
             renderFullNetToElement(crossState, wrap, Math.round(19 * scale));
             return wrap;
@@ -1995,8 +2196,8 @@
             const capEl = document.getElementById('modal-diagram-caption');
             if (currentCategory === 'OLL') capEl.textContent = 'Mặt vàng (OLL) & viền cạnh • Vàng ở trên';
             else if (currentCategory === 'PLL') capEl.textContent = 'Mặt vàng, mũi tên đổi góc/cạnh & viền màu';
-            else if (currentCategory === 'F2L') capEl.textContent = 'Rubik 3D F2L (Vàng trên • Nổi bật cặp F2L)';
-            else capEl.textContent = 'Cross nâng cao • Vàng ở trên';
+            else if (currentCategory === 'F2L') capEl.textContent = 'Rubik 3D F2L • Nổi bật cặp góc/cạnh';
+            else capEl.textContent = 'Cross nâng cao • Trắng trên';
 
             resetModalCubeToCase();
             document.getElementById('case-modal').classList.add('open');
@@ -2004,14 +2205,24 @@
 
         function resetModalCubeToCase() {
             if (!activeModalItem) return;
-            modal3DCube.setState(getCaseCubeState(activeModalItem.alg));
+            if (currentCategory === 'F2L') {
+                modal3DCube.setState(getF2lDiagramState());
+                return;
+            }
+            const c = {
+                U: Array(9).fill('Y'), D: Array(9).fill('U'),
+                F: Array(9).fill('F'), B: Array(9).fill('B'),
+                R: Array(9).fill('R'), L: Array(9).fill('L')
+            };
+            parseMoves(invertAlgorithm(activeModalItem.alg)).forEach(m => applyMoveToken(c, m));
+            modal3DCube.setState(c);
         }
 
         function runModalAnimation(mode) {
             if (!activeModalItem) return;
             if (mode === 'solve') {
                 resetModalCubeToCase();
-                modal3DCube.playSequence(parseMoves(activeModalItem.alg), 260);
+                modal3DCube.playSequence(parseMoves(activeModalItem.alg), 250);
             } else {
                 const yellowTopSolved = {
                     U: Array(9).fill('Y'), D: Array(9).fill('U'),
@@ -2019,7 +2230,7 @@
                     R: Array(9).fill('R'), L: Array(9).fill('L')
                 };
                 modal3DCube.setState(yellowTopSolved);
-                modal3DCube.playSequence(parseMoves(invertAlgorithm(activeModalItem.alg)), 260);
+                modal3DCube.playSequence(parseMoves(invertAlgorithm(activeModalItem.alg)), 250);
             }
         }
 
@@ -2029,12 +2240,19 @@
 
 
         /* =========================================================
-           6. VIRTUAL RUBIK + VIRTUAL TIMER (CHỈ SPACE DỪNG)
+           7. VIRTUAL RUBIK (KHÔNG ANIMATION, XOAY GÓC BẰNG NÚT) + TIMER
            ========================================================= */
-        const virtual3DCube = createFaceAnimated3DCube(document.getElementById('virtual-3d-host'), 175);
+        const virtual3DCube = create3DCube(document.getElementById('virtual-3d-host'), {
+            size: 168,
+            initRx: -28,
+            initRy: -38,
+            enableAnim: false,
+            enableDrag: false
+        });
 
         function generateVirtualScramble(applyToCube = true) {
             const str = randomScramble20();
+            latestVirtualScramble = str;
             document.getElementById('virtual-scramble').textContent = str;
             if (applyToCube) {
                 const c = createSolvedCube();
@@ -2048,9 +2266,31 @@
             statusEl: document.getElementById('virtual-status'),
             areaEl: document.getElementById('virtual-timer-area'),
             historyEl: document.getElementById('virtual-history'),
+            sourceName: 'virtual',
             isActiveTabFn: () => document.getElementById('virtual-view').classList.contains('active'),
+            getScrambleFn: () => latestVirtualScramble,
             onFinishCallback: () => generateVirtualScramble(false),
             spaceOnlyStop: true
+        });
+
+        const VIEW_BUTTONS = [
+            { label: 'Góc 3/4', action: () => virtual3DCube.resetView(-28, -38) },
+            { label: 'Xoay Trái', action: () => virtual3DCube.rotateView(0, -30) },
+            { label: 'Xoay Phải', action: () => virtual3DCube.rotateView(0, 30) },
+            { label: 'Ngửa Lên', action: () => virtual3DCube.rotateView(25, 0) },
+            { label: 'Úp Xuống', action: () => virtual3DCube.rotateView(-25, 0) }
+        ];
+
+        const viewPadEl = document.getElementById('virtual-view-pad');
+        VIEW_BUTTONS.forEach(vb => {
+            const btn = document.createElement('button');
+            btn.className = 'move-btn view-rot-btn';
+            btn.textContent = vb.label;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                vb.action();
+            });
+            viewPadEl.appendChild(btn);
         });
 
         const PAD_MOVES = ["R", "R'", "L", "L'", "U", "U'", "D", "D'", "F", "F'", "B", "B'", "M", "M'", "Reset"];
@@ -2062,14 +2302,14 @@
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (m === 'Reset') virtual3DCube.setState(createSolvedCube());
-                else virtual3DCube.playSequence([m], 210);
+                else virtual3DCube.playSequence([m]);
             });
             padEl.appendChild(btn);
         });
 
 
         /* =========================================================
-           7. NAVIGATION & SETTINGS
+           8. NAVIGATION & SETTINGS
            ========================================================= */
         function switchTab(tabName, btnEl) {
             mainTimerCtrl.resetState();
