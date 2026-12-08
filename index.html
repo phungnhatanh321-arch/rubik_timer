@@ -761,7 +761,6 @@
             backface-visibility: visible;
         }
 
-        /* Virtual Rubik: Không viền đen, các ô cách nhau ra */
         .face-3d.borderless-spaced {
             background: transparent !important;
             border: none !important;
@@ -774,7 +773,15 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
         }
 
-        /* Cubie 3D thực thụ cho animation xoay từng góc & cạnh */
+        .layer-rotator {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+        }
+
         .cubie-3d {
             position: absolute;
             transform-style: preserve-3d;
@@ -1276,8 +1283,8 @@
 
         /* =========================================================
            2. KHỐI RUBIK 3D:
-              - Chế độ mặt phẳng nhanh cho Virtual Rubik (không viền, cách ô)
-              - Chế độ 26 miếng Cubie 3D thực thụ cho Training (xoay cả góc & cạnh)
+              - cubieMode: xoay góc thật quanh trục tâm khối, không thu phóng
+              - borderlessSpaced: không viền đen, các ô cách nhau cho Virtual Rubik
            ========================================================= */
         function create3DCube(hostEl, {
             size = 150,
@@ -1317,7 +1324,6 @@
             let currentState = createSolvedCube();
             let animQueue = Promise.resolve();
 
-            // --- CHẾ ĐỘ 26 CUBIES THẬT (XOAY TỪNG GÓC + CẠNH + TÂM) ---
             if (cubieMode) {
                 const gap = Math.max(2, Math.round(size * 0.02));
                 const cellSize = (size - gap * 2) / 3;
@@ -1333,45 +1339,26 @@
                     L: `rotateY(-90deg) translateZ(${cubieHalf}px)`
                 };
 
-                // Map từng tọa độ (x, y, z) với x,y,z thuộc {-1, 0, 1} sang đúng sticker trên state
-                // y: -1 = U (trên), 0 = E, 1 = D (dưới)
-                // x: -1 = L (trái), 0 = M, 1 = R (phải)
-                // z: -1 = B (sau), 0 = S, 1 = F (trước)
                 function getCubieStickers(cubeObj, x, y, z) {
                     const out = {};
-                    if (y === -1) {
-                        const row = z + 1; // 0: B, 1: mid, 2: F
-                        const col = x + 1; // 0: L, 1: mid, 2: R
-                        out.U = cubeObj.U[row * 3 + col];
-                    }
-                    if (y === 1) {
-                        // Mặt D nhìn từ dưới lên: z=-1 là hàng 2, z=1 là hàng 0
-                        const row = 1 - z; // z=1 -> 0, z=0 -> 1, z=-1 -> 2
-                        const col = x + 1;
-                        out.D = cubeObj.D[row * 3 + col];
-                    }
-                    if (z === 1) {
-                        const row = y + 1; // y=-1 -> 0, y=0 -> 1, y=1 -> 2
-                        const col = x + 1; // x=-1 -> 0, x=0 -> 1, x=1 -> 2
-                        out.F = cubeObj.F[row * 3 + col];
-                    }
-                    if (z === -1) {
-                        const row = y + 1;
-                        const col = 1 - x; // x=1 -> 0, x=-1 -> 2
-                        out.B = cubeObj.B[row * 3 + col];
-                    }
-                    if (x === 1) {
-                        const row = y + 1;
-                        const col = 1 - z; // z=1 -> 0, z=-1 -> 2
-                        out.R = cubeObj.R[row * 3 + col];
-                    }
-                    if (x === -1) {
-                        const row = y + 1;
-                        const col = z + 1; // z=-1 -> 0, z=1 -> 2
-                        out.L = cubeObj.L[row * 3 + col];
-                    }
+                    if (y === -1) out.U = cubeObj.U[(z + 1) * 3 + (x + 1)];
+                    if (y === 1)  out.D = cubeObj.D[(1 - z) * 3 + (x + 1)];
+                    if (z === 1)  out.F = cubeObj.F[(y + 1) * 3 + (x + 1)];
+                    if (z === -1) out.B = cubeObj.B[(y + 1) * 3 + (1 - x)];
+                    if (x === 1)  out.R = cubeObj.R[(y + 1) * 3 + (1 - z)];
+                    if (x === -1) out.L = cubeObj.L[(y + 1) * 3 + (z + 1)];
                     return out;
                 }
+
+                const staticContainer = document.createElement('div');
+                staticContainer.style.position = 'absolute';
+                staticContainer.style.inset = '0';
+                staticContainer.style.transformStyle = 'preserve-3d';
+                pivot.appendChild(staticContainer);
+
+                const layerRotator = document.createElement('div');
+                layerRotator.className = 'layer-rotator';
+                pivot.appendChild(layerRotator);
 
                 const cubies = [];
                 for (let x = -1; x <= 1; x++) {
@@ -1382,8 +1369,6 @@
                             el.className = 'cubie-3d';
                             el.style.width = cellSize + 'px';
                             el.style.height = cellSize + 'px';
-                            el.style.left = (half - cubieHalf) + 'px';
-                            el.style.top = (half - cubieHalf) + 'px';
 
                             const facesMap = {};
                             ['U', 'D', 'F', 'B', 'R', 'L'].forEach(f => {
@@ -1395,20 +1380,25 @@
                                 facesMap[f] = fEl;
                             });
 
-                            pivot.appendChild(el);
+                            staticContainer.appendChild(el);
                             cubies.push({ x, y, z, el, facesMap });
                         }
                     }
                 }
 
-                function paintCubies(cubeObj) {
-                    cubies.forEach(cb => {
-                        const tx = cb.x * step;
-                        const ty = cb.y * step;
-                        const tz = cb.z * step;
-                        cb.el.style.transition = 'none';
-                        cb.el.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px)`;
+                function placeCubieAtCenterOffset(cb, parentEl) {
+                    if (cb.el.parentElement !== parentEl) parentEl.appendChild(cb.el);
+                    const tx = cb.x * step - cubieHalf;
+                    const ty = cb.y * step - cubieHalf;
+                    const tz = cb.z * step;
+                    cb.el.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px)`;
+                }
 
+                function paintCubies(cubeObj) {
+                    layerRotator.style.transition = 'none';
+                    layerRotator.style.transform = 'none';
+                    cubies.forEach(cb => {
+                        placeCubieAtCenterOffset(cb, staticContainer);
                         const stickers = getCubieStickers(cubeObj, cb.x, cb.y, cb.z);
                         ['U', 'D', 'F', 'B', 'R', 'L'].forEach(f => {
                             if (stickers[f]) {
@@ -1449,7 +1439,7 @@
                     return false;
                 }
 
-                function runCubieMoveAnimation(token, duration = 240) {
+                function runCubieMoveAnimation(token, duration = 230) {
                     if (!enableAnim) {
                         applyMoveToken(currentState, token);
                         paintCubies(currentState);
@@ -1472,16 +1462,20 @@
                         else if (['F', 'S', 'f', 'z'].includes(base)) { rotAxis = 'rotateZ'; axisSign = 1; }
                         else if (['B', 'b'].includes(base)) { rotAxis = 'rotateZ'; axisSign = -1; }
 
-                        const movingCubies = cubies.filter(cb => matchesLayer(cb, base));
+                        layerRotator.style.transition = 'none';
+                        layerRotator.style.transform = `${rotAxis}(0deg)`;
 
-                        movingCubies.forEach(cb => {
-                            const tx = cb.x * step;
-                            const ty = cb.y * step;
-                            const tz = cb.z * step;
-                            cb.el.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-                            // Xoay quanh tâm khối (0,0,0) bằng cách đặt rotate trước translate3d
-                            cb.el.style.transform = `${rotAxis}(${deg * axisSign}deg) translate3d(${tx}px, ${ty}px, ${tz}px)`;
+                        cubies.forEach(cb => {
+                            if (matchesLayer(cb, base)) {
+                                placeCubieAtCenterOffset(cb, layerRotator);
+                            } else {
+                                placeCubieAtCenterOffset(cb, staticContainer);
+                            }
                         });
+
+                        void layerRotator.offsetWidth;
+                        layerRotator.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+                        layerRotator.style.transform = `${rotAxis}(${deg * axisSign}deg)`;
 
                         setTimeout(() => {
                             applyMoveToken(currentState, token);
@@ -1491,11 +1485,11 @@
                     });
                 }
 
-                function playSequence(tokens, duration = 240) {
+                function playSequence(tokens, duration = 230) {
                     tokens.forEach(tok => {
                         animQueue = animQueue.then(async () => {
                             await runCubieMoveAnimation(tok, duration);
-                            await new Promise(r => setTimeout(r, 40));
+                            await new Promise(r => setTimeout(r, 35));
                         });
                     });
                     return animQueue;
@@ -1585,7 +1579,6 @@
             return { setState, playSequence, getState: () => cloneCube(currentState) };
         }
 
-
         /* =========================================================
            3. LỊCH SỬ GIẢI + BẢNG CHI TIẾT
            ========================================================= */
@@ -1673,7 +1666,6 @@
             if (src === 'main') renderHistoryBar('main', document.getElementById('main-history'));
             if (src === 'virtual') renderHistoryBar('virtual', document.getElementById('virtual-history'));
         }
-
 
         /* =========================================================
            4. TIMER CONTROLLER
@@ -1861,7 +1853,6 @@
             };
         }
 
-
         /* =========================================================
            5. MAIN TIMER & SCRAMBLE 2D / 3D
            ========================================================= */
@@ -1915,53 +1906,52 @@
             spaceOnlyStop: false
         });
 
-
         /* =========================================================
-           6. FULL TRAINING DATA (57 OLL, 21 PLL, 41 F2L, CROSS)
+           6. FULL TRAINING DATA CHUẨN JPERM / CFOP (57 OLL, 21 PLL, 41 F2L, CROSS)
            ========================================================= */
         const TRAINING_DATA = {
             OLL: [
-                { name: 'OLL 01 (Dot)', alg: "R U2 R2 F R F' U2 R' F R F'" },
-                { name: 'OLL 02 (Dot)', alg: "r U r' U2 r U2 R' U2 R U' r'" },
-                { name: 'OLL 03 (Dot)', alg: "r' R2 U R' U r U2 r' U M'" },
-                { name: 'OLL 04 (Dot)', alg: "M U' r U2 r' U' R U' R' M'" },
+                { name: 'OLL 01 (Dot)', alg: "R U2 R2' F R F' U2' R' F R F'" },
+                { name: 'OLL 02 (Dot)', alg: "L F L' U2 R U2' R' U2 L F' L'" },
+                { name: 'OLL 03 (Dot)', alg: "r' R2 U R' U r U2' r' U M'" },
+                { name: 'OLL 04 (Dot)', alg: "M U' r U2' r' U' R U' R' M'" },
                 { name: 'OLL 05 (Square)', alg: "l' U2 L U L' U l" },
-                { name: 'OLL 06 (Square)', alg: "r U2 R' U' R U' r'" },
-                { name: 'OLL 07 (Small Lightning)', alg: "r U R' U R U2 r'" },
+                { name: 'OLL 06 (Square)', alg: "r U2' R' U' R U' r'" },
+                { name: 'OLL 07 (Small Lightning)', alg: "r U R' U R U2' r'" },
                 { name: 'OLL 08 (Small Lightning)', alg: "l' U' L U' L' U2 l" },
                 { name: 'OLL 09 (Fish)', alg: "R U R' U' R' F R2 U R' U' F'" },
-                { name: 'OLL 10 (Fish)', alg: "R U R' U R' F R F' R U2 R'" },
-                { name: 'OLL 11 (Small Lightning)', alg: "r U R' U R' F R F' R U2 r'" },
+                { name: 'OLL 10 (Fish)', alg: "R U R' U R' F R F' R U2' R'" },
+                { name: 'OLL 11 (Small Lightning)', alg: "r U R' U R' F R F' R U2' r'" },
                 { name: 'OLL 12 (Small Lightning)', alg: "M' R' U' R U' R' U2 R U' R r'" },
-                { name: 'OLL 13 (Knight Move)', alg: "F U R U' R2 F' R U R U' R'" },
+                { name: 'OLL 13 (Knight Move)', alg: "F U R U' R2' F' R U R U' R'" },
                 { name: 'OLL 14 (Knight Move)', alg: "R' F R U R' F' R F U' F'" },
                 { name: 'OLL 15 (Knight Move)', alg: "l' U' l L' U' L U l' U l" },
                 { name: 'OLL 16 (Knight Move)', alg: "r U r' R U R' U' r U' r'" },
                 { name: 'OLL 17 (Dot)', alg: "F R' F' R2 r' U R U' R' U' M'" },
-                { name: 'OLL 18 (Dot)', alg: "r U R' U R U2 r2 U' R U' R' U2 r" },
+                { name: 'OLL 18 (Dot)', alg: "r U R' U R U2' r2' U' R U' R' U2' r" },
                 { name: 'OLL 19 (Dot)', alg: "r' R U R U R' U' M' R' F R F'" },
-                { name: 'OLL 20 (Dot)', alg: "r U R' U' M2 U R U' R' U' M'" },
-                { name: 'OLL 21 (Cross H)', alg: "R U2 R' U' R U R' U' R U' R'" },
-                { name: 'OLL 22 (Cross Pi)', alg: "R U2 R2 U' R2 U' R2 U2 R" },
-                { name: 'OLL 23 (Cross U)', alg: "R2 D' R U2 R' D R U2 R" },
+                { name: 'OLL 20 (Dot)', alg: "r U R' U' M2' U R U' R' U' M'" },
+                { name: 'OLL 21 (Cross H)', alg: "R U2' R' U' R U R' U' R U' R'" },
+                { name: 'OLL 22 (Cross Pi)', alg: "R U2' R2' U' R2 U' R2' U2' R" },
+                { name: 'OLL 23 (Cross U)', alg: "R2 D' R U2' R' D R U2' R" },
                 { name: 'OLL 24 (Cross T)', alg: "r U R' U' r' F R F'" },
                 { name: 'OLL 25 (Cross L)', alg: "F' r U R' U' r' F R" },
-                { name: 'OLL 26 (Anti-Sune)', alg: "R U2 R' U' R U' R'" },
-                { name: 'OLL 27 (Sune)', alg: "R U R' U R U2 R'" },
+                { name: 'OLL 26 (Anti-Sune)', alg: "R U2' R' U' R U' R'" },
+                { name: 'OLL 27 (Sune)', alg: "R U R' U R U2' R'" },
                 { name: 'OLL 28 (Corners Oriented)', alg: "r U R' U' r' R U R U' R'" },
                 { name: 'OLL 29 (Awkward)', alg: "R U R' U' R U' R' F' U' F R U R'" },
                 { name: 'OLL 30 (Awkward)', alg: "F R' F R2 U' R' U' R U R' F2" },
                 { name: 'OLL 31 (P Shape)', alg: "R' U' F U R U' R' F' R" },
                 { name: 'OLL 32 (P Shape)', alg: "L U F' U' L' U L F L'" },
                 { name: 'OLL 33 (T Shape)', alg: "R U R' U' R' F R F'" },
-                { name: 'OLL 34 (C Shape)', alg: "R U R2 U' R' F R U R U' F'" },
-                { name: 'OLL 35 (Fish)', alg: "R U2 R2 F R F' R U2 R'" },
+                { name: 'OLL 34 (C Shape)', alg: "R U R2' U' R' F R U R U' F'" },
+                { name: 'OLL 35 (Fish)', alg: "R U2' R2' F R F' R U2' R'" },
                 { name: 'OLL 36 (W Shape)', alg: "L' U' L U' L' U L U L F' L' F" },
                 { name: 'OLL 37 (Fish)', alg: "F R' F' R U R U' R'" },
                 { name: 'OLL 38 (W Shape)', alg: "R U R' U R U' R' U' R' F R F'" },
                 { name: 'OLL 39 (Big Lightning)', alg: "L F' L' U' L U F U' L'" },
                 { name: 'OLL 40 (Big Lightning)', alg: "R' F R U R' U' F' U R" },
-                { name: 'OLL 41 (Awkward)', alg: "R U R' U R U2 R' F R U R' U' F'" },
+                { name: 'OLL 41 (Awkward)', alg: "R U R' U R U2' R' F R U R' U' F'" },
                 { name: 'OLL 42 (Awkward)', alg: "R' U' R U' R' U2 R F R U R' U' F'" },
                 { name: 'OLL 43 (P Shape)', alg: "F' U' L' U L F" },
                 { name: 'OLL 44 (P Shape)', alg: "F U R U' R' F'" },
@@ -1969,13 +1959,13 @@
                 { name: 'OLL 46 (C Shape)', alg: "R' U' R' F R F' U R" },
                 { name: 'OLL 47 (Small L)', alg: "R' U' R' F R F' R' F R F' U R" },
                 { name: 'OLL 48 (Small L)', alg: "F R U R' U' R U R' U' F'" },
-                { name: 'OLL 49 (Small L)', alg: "r U' r2 U r2 U r2 U' r" },
-                { name: 'OLL 50 (Small L)', alg: "r' U r2 U' r2 U' r2 U r'" },
+                { name: 'OLL 49 (Small L)', alg: "r U' r2' U r2 U r2' U' r" },
+                { name: 'OLL 50 (Small L)', alg: "r' U r2 U' r2' U' r2 U r'" },
                 { name: 'OLL 51 (I Shape)', alg: "F U R U' R' U R U' R' F'" },
                 { name: 'OLL 52 (I Shape)', alg: "R U R' U R U' B U' B' R'" },
                 { name: 'OLL 53 (Small L)', alg: "l' U2 L U L' U' L U L' U l" },
-                { name: 'OLL 54 (Small L)', alg: "r U2 R' U' R U R' U' R U' r'" },
-                { name: 'OLL 55 (I Shape)', alg: "R' F R U R U' R2 F' R2 U' R' U R U R'" },
+                { name: 'OLL 54 (Small L)', alg: "r U2' R' U' R U R' U' R U' r'" },
+                { name: 'OLL 55 (I Shape)', alg: "R' F R U R U' R2' F' R2 U' R' U R U R'" },
                 { name: 'OLL 56 (I Shape)', alg: "r' U' r U' R' U R U' R' U R r' U r" },
                 { name: 'OLL 57 (Corners Oriented)', alg: "R U R' U' M' U R U' r'" }
             ],
@@ -1989,7 +1979,7 @@
                 { name: 'Gc Perm', alg: "R2 U' R U' R U R' U R2 U D' R U' R' D", arrows: [{ x1: 68, y1: 68, x2: 22, y2: 68 }, { x1: 48, y1: 72, x2: 22, y2: 48 }] },
                 { name: 'Gd Perm', alg: "R U R' U' D R2 U' R U' R' U R' U R2 D'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 48, y1: 22, x2: 22, y2: 48 }] },
                 { name: 'H Perm', alg: "M2 U M2 U2 M2 U M2", arrows: [{ x1: 48, y1: 22, x2: 48, y2: 72 }, { x1: 22, y1: 48, x2: 72, y2: 48 }] },
-                { name: 'Ja Perm', alg: "x R2 F R F' R U2 r' U r U2 x'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 48, x2: 48, y2: 72 }] },
+                { name: 'Ja Perm', alg: "x R2 F R F' R U2' r' U r U2' x'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 48, x2: 48, y2: 72 }] },
                 { name: 'Jb Perm', alg: "R U R' F' R U R' U' R' F R2 U' R'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 48, y1: 22, x2: 72, y2: 48 }] },
                 { name: 'Na Perm', alg: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 48, y1: 22, x2: 48, y2: 72 }] },
                 { name: 'Nb Perm', alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", arrows: [{ x1: 68, y1: 22, x2: 22, y2: 68 }, { x1: 22, y1: 48, x2: 72, y2: 48 }] },
@@ -2200,7 +2190,7 @@
                 marker.setAttribute('orient', 'auto');
                 const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
                 poly.setAttribute('points', '0 0, 5.5 2.75, 0 5.5');
-                poly.setAttribute('fill', '#111111');
+                poly.setAttribute('fill', '#111827');
                 marker.appendChild(poly);
                 defs.appendChild(marker);
                 svg.appendChild(defs);
@@ -2211,8 +2201,9 @@
                     line.setAttribute('y1', a.y1);
                     line.setAttribute('x2', a.x2);
                     line.setAttribute('y2', a.y2);
-                    line.setAttribute('stroke', '#111111');
-                    line.setAttribute('stroke-width', '3');
+                    line.setAttribute('stroke', '#111827');
+                    line.setAttribute('stroke-width', '2.4');
+                    line.setAttribute('stroke-linecap', 'round');
                     line.setAttribute('marker-end', `url(#${mId})`);
                     svg.appendChild(line);
                 });
@@ -2223,22 +2214,18 @@
             }
 
             if (category === 'F2L') {
-                const f2lState = getYellowTopStateFromAlg(item.alg, false, true);
-                const mini3D = create3DCube(wrap, {
-                    size: Math.round(82 * scale),
-                    initRx: -25,
-                    initRy: -35,
-                    enableAnim: false,
-                    enableDrag: false,
-                    cubieMode: true
-                });
-                mini3D.setState(f2lState);
+                const c = getYellowTopStateFromAlg(item.alg, false, true);
+                const netEl = document.createElement('div');
+                renderFullNetToElement(c, netEl, Math.round(22 * scale));
+                wrap.appendChild(netEl);
                 return wrap;
             }
 
-            const crossState = createSolvedCube();
-            parseMoves(invertAlgorithm(item.alg)).forEach(m => applyMoveToken(crossState, m));
-            renderFullNetToElement(crossState, wrap, Math.round(19 * scale));
+            const c = createSolvedCube();
+            parseMoves(invertAlgorithm(item.alg)).forEach(m => applyMoveToken(c, m));
+            const netEl = document.createElement('div');
+            renderFullNetToElement(c, netEl, Math.round(22 * scale));
+            wrap.appendChild(netEl);
             return wrap;
         }
 
@@ -2250,7 +2237,7 @@
             list.forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'case-card';
-                card.onclick = () => openCaseModal(item);
+                card.onclick = () => openCaseModal(currentCategory, item);
 
                 const nameEl = document.createElement('div');
                 nameEl.className = 'case-name';
@@ -2258,7 +2245,7 @@
 
                 const visBox = document.createElement('div');
                 visBox.className = 'case-visual-box';
-                visBox.appendChild(buildCaseDiagramElement(currentCategory, item, currentCategory === 'CROSS' ? 0.92 : 1.05));
+                visBox.appendChild(buildCaseDiagramElement(currentCategory, item, 1));
 
                 const algEl = document.createElement('div');
                 algEl.className = 'case-alg';
@@ -2271,22 +2258,19 @@
             });
         }
 
-        function openCaseModal(item) {
-            activeModalItem = item;
-            const setupAlg = invertAlgorithm(item.alg);
-            document.getElementById('modal-title').textContent = item.name;
+        function openCaseModal(category, item) {
+            activeModalItem = { category, item };
+            document.getElementById('modal-title').textContent = `${item.name} (${category})`;
             document.getElementById('modal-alg').textContent = item.alg;
-            document.getElementById('modal-setup').textContent = setupAlg;
+            document.getElementById('modal-setup').textContent = invertAlgorithm(item.alg);
 
             const diagBox = document.getElementById('modal-diagram-box');
             diagBox.innerHTML = '';
-            diagBox.appendChild(buildCaseDiagramElement(currentCategory, item, currentCategory === 'F2L' ? 1.35 : 1.2));
-
-            const capEl = document.getElementById('modal-diagram-caption');
-            if (currentCategory === 'OLL') capEl.textContent = 'Mặt vàng (OLL) & viền cạnh • Vàng ở trên';
-            else if (currentCategory === 'PLL') capEl.textContent = 'Mặt vàng, mũi tên đổi góc/cạnh & viền màu';
-            else if (currentCategory === 'F2L') capEl.textContent = 'Rubik 3D F2L • Nổi bật cặp góc/cạnh';
-            else capEl.textContent = 'Cross nâng cao • Trắng trên';
+            diagBox.appendChild(buildCaseDiagramElement(category, item, 1.35));
+            document.getElementById('modal-diagram-caption').textContent =
+                category === 'OLL' ? 'Mặt vàng trên + viền 4 cạnh' :
+                category === 'PLL' ? 'Mặt vàng trên + mũi tên hoán vị' :
+                category === 'F2L' ? 'Hình khai triển góc & cạnh F2L' : 'Hình khai triển Cross';
 
             resetModalCubeToCase();
             document.getElementById('case-modal').classList.add('open');
@@ -2294,57 +2278,92 @@
 
         function resetModalCubeToCase() {
             if (!activeModalItem) return;
-            if (currentCategory === 'CROSS') {
-                const c = createSolvedCube();
-                parseMoves(invertAlgorithm(activeModalItem.alg)).forEach(m => applyMoveToken(c, m));
-                modal3DCube.setState(c);
-                return;
-            }
-            modal3DCube.setState(getYellowTopStateFromAlg(activeModalItem.alg, false, false));
+            const c = createSolvedCube();
+            parseMoves(invertAlgorithm(activeModalItem.item.alg)).forEach(m => applyMoveToken(c, m));
+            modal3DCube.setState(c);
         }
 
         function runModalAnimation(mode) {
             if (!activeModalItem) return;
             if (mode === 'solve') {
                 resetModalCubeToCase();
-                modal3DCube.playSequence(parseMoves(activeModalItem.alg), 260);
+                modal3DCube.playSequence(parseMoves(activeModalItem.item.alg), 230);
             } else {
-                const baseCube = currentCategory === 'CROSS'
-                    ? createSolvedCube()
-                    : { U: Array(9).fill('Y'), D: Array(9).fill('U'), F: Array(9).fill('F'), B: Array(9).fill('B'), R: Array(9).fill('R'), L: Array(9).fill('L') };
-                modal3DCube.setState(baseCube);
-                modal3DCube.playSequence(parseMoves(invertAlgorithm(activeModalItem.alg)), 260);
+                modal3DCube.setState(createSolvedCube());
+                modal3DCube.playSequence(parseMoves(invertAlgorithm(activeModalItem.item.alg)), 230);
             }
         }
 
         function closeCaseModal() {
             document.getElementById('case-modal').classList.remove('open');
+            activeModalItem = null;
         }
 
-
         /* =========================================================
-           7. VIRTUAL RUBIK (MẶT THẲNG TRƯỚC initRx=0, initRy=0, KHÔNG VIỀN, CÁCH Ô)
+           7. VIRTUAL RUBIK (TRẮNG TRÊN, XANH TRƯỚC + KHÔNG VIỀN CÁCH Ô + X Y Z)
            ========================================================= */
-        const virtual3DCube = create3DCube(document.getElementById('virtual-3d-host'), {
-            size: 176,
-            initRx: 0,
-            initRy: 0,
+        const virtualCube3D = create3DCube(document.getElementById('virtual-3d-host'), {
+            size: 168,
+            initRx: -24,
+            initRy: -34,
             enableAnim: false,
-            enableDrag: false,
+            enableDrag: true,
             borderlessSpaced: true,
             cubieMode: false
         });
+
+        let virtualCubeState = createSolvedCube();
 
         function generateVirtualScramble(applyToCube = true) {
             const str = randomScramble20();
             latestVirtualScramble = str;
             document.getElementById('virtual-scramble').textContent = str;
             if (applyToCube) {
-                const c = createSolvedCube();
-                parseMoves(str).forEach(m => applyMoveToken(c, m));
-                virtual3DCube.setState(c);
+                virtualCubeState = createSolvedCube();
+                parseMoves(str).forEach(m => applyMoveToken(virtualCubeState, m));
+                virtualCube3D.setState(virtualCubeState);
             }
         }
+
+        function applyVirtualMove(moveToken) {
+            applyMoveToken(virtualCubeState, moveToken);
+            virtualCube3D.setState(virtualCubeState);
+        }
+
+        function buildVirtualMovePads() {
+            const xyzPad = document.getElementById('virtual-xyz-pad');
+            ['X', "X'", 'Y', "Y'", 'Z', "Z'"].forEach(m => {
+                const btn = document.createElement('button');
+                btn.className = 'move-btn xyz-btn';
+                btn.textContent = m;
+                btn.onclick = () => applyVirtualMove(m.toLowerCase());
+                xyzPad.appendChild(btn);
+            });
+
+            const movePad = document.getElementById('virtual-move-pad');
+            const moves = ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'", 'M', "M'"];
+            moves.forEach(m => {
+                const btn = document.createElement('button');
+                btn.className = 'move-btn';
+                btn.textContent = m;
+                btn.onclick = () => applyVirtualMove(m);
+                movePad.appendChild(btn);
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('virtual-view').classList.contains('active')) return;
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+            const k = e.key.toUpperCase();
+            if (['R', 'L', 'U', 'D', 'F', 'B', 'M'].includes(k)) {
+                e.preventDefault();
+                applyVirtualMove(e.shiftKey ? k + "'" : k);
+            } else if (['X', 'Y', 'Z'].includes(k)) {
+                e.preventDefault();
+                applyVirtualMove((e.shiftKey ? k + "'" : k).toLowerCase());
+            }
+        });
 
         const virtualTimerCtrl = createSmartTimer({
             timerEl: document.getElementById('virtual-timer'),
@@ -2354,158 +2373,90 @@
             sourceName: 'virtual',
             isActiveTabFn: () => document.getElementById('virtual-view').classList.contains('active'),
             getScrambleFn: () => latestVirtualScramble,
-            onFinishCallback: () => generateVirtualScramble(false),
+            onFinishCallback: () => generateVirtualScramble(true),
             spaceOnlyStop: true
         });
 
-        const XYZ_MOVES = ["x", "x'", "y", "y'", "z", "z'"];
-        const xyzPadEl = document.getElementById('virtual-xyz-pad');
-        XYZ_MOVES.forEach(xm => {
-            const btn = document.createElement('button');
-            btn.className = 'move-btn xyz-btn';
-            btn.textContent = xm;
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                virtual3DCube.playSequence([xm]);
-            });
-            xyzPadEl.appendChild(btn);
-        });
-
-        const PAD_MOVES = ["R", "R'", "L", "L'", "U", "U'", "D", "D'", "F", "F'", "B", "B'", "M", "M'", "Reset"];
-        const padEl = document.getElementById('virtual-move-pad');
-        PAD_MOVES.forEach(m => {
-            const btn = document.createElement('button');
-            btn.className = 'move-btn';
-            btn.textContent = m;
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (m === 'Reset') virtual3DCube.setState(createSolvedCube());
-                else virtual3DCube.playSequence([m]);
-            });
-            padEl.appendChild(btn);
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (!document.getElementById('virtual-view').classList.contains('active')) return;
-            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-            if (e.code === 'Space' || e.ctrlKey || e.altKey || e.metaKey) return;
-
-            const k = e.key.toUpperCase();
-            const faceKeys = ['R', 'L', 'U', 'D', 'F', 'B', 'M'];
-            const rotKeys = ['X', 'Y', 'Z'];
-
-            if (faceKeys.includes(k)) {
-                e.preventDefault();
-                const move = e.shiftKey ? (k + "'") : k;
-                virtual3DCube.playSequence([move]);
-            } else if (rotKeys.includes(k)) {
-                e.preventDefault();
-                const base = k.toLowerCase();
-                const move = e.shiftKey ? (base + "'") : base;
-                virtual3DCube.playSequence([move]);
-            }
-        });
-
-
         /* =========================================================
-           8. NAVIGATION & SETTINGS (TỰ ĐỘNG LƯU LOCALSTORAGE)
+           8. NAVIGATION & SETTINGS
            ========================================================= */
-        const SETTINGS_STORAGE_KEY = 'rubik_app_settings_v1';
-
-        function saveSettingsToStorage(patch) {
-            try {
-                const prev = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
-                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...prev, ...patch }));
-            } catch (err) {}
-        }
-
-        function loadSettingsFromStorage() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
-                if (saved.bgImage !== undefined) {
-                    document.documentElement.style.setProperty('--bg-image', saved.bgImage);
-                }
-                if (saved.bgColor !== undefined) {
-                    document.documentElement.style.setProperty('--bg-color', saved.bgColor);
-                }
-                if (saved.fontFamily) {
-                    document.documentElement.style.setProperty('--font-timer', saved.fontFamily);
-                    document.documentElement.style.setProperty('--font-main', saved.fontFamily);
-                    const sel = document.getElementById('font-select');
-                    if (sel) sel.value = saved.fontFamily;
-                }
-                if (saved.blurVal !== undefined) {
-                    document.getElementById('blur-slider').value = saved.blurVal;
-                }
-                if (saved.opacityVal !== undefined) {
-                    document.getElementById('opacity-slider').value = saved.opacityVal;
-                }
-                if (saved.liquidEnabled !== undefined) {
-                    document.getElementById('liquid-toggle').checked = saved.liquidEnabled;
-                    document.body.classList.toggle('liquid-glass', saved.liquidEnabled);
-                    document.getElementById('liquid-controls').classList.toggle('visible', saved.liquidEnabled);
-                }
-                updateLiquidGlassParams(false);
-            } catch (err) {}
-        }
-
         function switchTab(tabName, btnEl) {
             mainTimerCtrl.resetState();
             virtualTimerCtrl.resetState();
-            document.querySelectorAll('#sidebar .nav-btn').forEach(b => b.classList.remove('active'));
-            if (btnEl) btnEl.classList.add('active');
 
-            document.getElementById('timer-view').classList.toggle('active', tabName === 'timer');
-            document.getElementById('training-view').classList.toggle('active', tabName === 'training');
-            document.getElementById('virtual-view').classList.toggle('active', tabName === 'virtual');
-            document.getElementById('settings-view').classList.toggle('active', tabName === 'settings');
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(tabName + '-view').classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
         }
 
-        function setPresetBg(bgImage, bgColor = '#0d1017') {
+        const STORAGE_KEY = 'rubik_timer_settings_v2';
+
+        function saveSettings(partial) {
+            const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            const next = { ...current, ...partial };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        }
+
+        function setPresetBg(bgImage, bgColor, save = true) {
             document.documentElement.style.setProperty('--bg-image', bgImage);
             document.documentElement.style.setProperty('--bg-color', bgColor);
-            saveSettingsToStorage({ bgImage, bgColor });
+            if (save) saveSettings({ bgImage, bgColor });
         }
 
-        document.getElementById('bg-file-input').addEventListener('change', function(e) {
+        document.getElementById('bg-file-input').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(event) {
-                const bgImage = `url('${event.target.result}')`;
-                document.documentElement.style.setProperty('--bg-image', bgImage);
-                saveSettingsToStorage({ bgImage });
+            reader.onload = (ev) => {
+                const urlVal = `url("${ev.target.result}")`;
+                setPresetBg(urlVal, '#0d1017', true);
             };
             reader.readAsDataURL(file);
         });
 
-        function changeFont(fontFamily) {
-            document.documentElement.style.setProperty('--font-timer', fontFamily);
-            document.documentElement.style.setProperty('--font-main', fontFamily);
-            saveSettingsToStorage({ fontFamily });
+        function changeFont(fontVal, save = true) {
+            document.documentElement.style.setProperty('--font-main', fontVal);
+            document.getElementById('font-select').value = fontVal;
+            if (save) saveSettings({ font: fontVal });
         }
 
-        function toggleLiquidGlass(enabled) {
+        function toggleLiquidGlass(enabled, save = true) {
             document.body.classList.toggle('liquid-glass', enabled);
+            document.getElementById('liquid-toggle').checked = enabled;
             document.getElementById('liquid-controls').classList.toggle('visible', enabled);
-            updateLiquidGlassParams(true);
-            saveSettingsToStorage({ liquidEnabled: enabled });
+            if (save) saveSettings({ liquidGlass: enabled });
         }
 
-        function updateLiquidGlassParams(shouldSave = true) {
-            const blurVal = document.getElementById('blur-slider').value;
-            const opacityVal = document.getElementById('opacity-slider').value;
-            document.getElementById('blur-val').textContent = blurVal + 'px';
-            document.getElementById('opacity-val').textContent = opacityVal + '%';
-            document.documentElement.style.setProperty('--glass-blur', blurVal + 'px');
-            document.documentElement.style.setProperty('--glass-opacity', (opacityVal / 100).toFixed(2));
-            if (shouldSave) saveSettingsToStorage({ blurVal, opacityVal });
+        function updateLiquidGlassParams(save = true) {
+            const blur = document.getElementById('blur-slider').value;
+            const opacity = document.getElementById('opacity-slider').value;
+            document.getElementById('blur-val').textContent = blur + 'px';
+            document.getElementById('opacity-val').textContent = opacity + '%';
+            document.documentElement.style.setProperty('--glass-blur', blur + 'px');
+            document.documentElement.style.setProperty('--glass-opacity', (opacity / 100).toFixed(2));
+            if (save) saveSettings({ blur, opacity });
         }
 
-        loadSettingsFromStorage();
+        function loadSavedSettings() {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            if (saved.bgImage || saved.bgColor) {
+                setPresetBg(saved.bgImage || 'none', saved.bgColor || '#0d1017', false);
+            }
+            if (saved.font) changeFont(saved.font, false);
+            if (saved.blur) document.getElementById('blur-slider').value = saved.blur;
+            if (saved.opacity) document.getElementById('opacity-slider').value = saved.opacity;
+            updateLiquidGlassParams(false);
+            if (saved.liquidGlass) toggleLiquidGlass(true, false);
+        }
+
+        // Khởi tạo ứng dụng
+        loadSavedSettings();
         generateMainScramble();
-        generateVirtualScramble(true);
         renderTrainingCases();
+        buildVirtualMovePads();
+        generateVirtualScramble(true);
     </script>
 </body>
 </html>
