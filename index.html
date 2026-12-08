@@ -326,7 +326,7 @@
         .sticker {
             width: 100%;
             height: 100%;
-            border-radius: 1.5px;
+            border-radius: 3px;
         }
 
         .history-bar {
@@ -455,7 +455,7 @@
             word-break: break-word;
         }
 
-        /* OLL & PLL Top Diagram + Viền thang cạnh/góc chuẩn ảnh gửi */
+        /* OLL & PLL Top Diagram chuẩn JPerm */
         .top-only-diagram {
             position: relative;
             width: 96px;
@@ -756,7 +756,7 @@
             border-color: var(--accent);
         }
 
-        .move-btn.view-rot-btn {
+        .move-btn.xyz-btn {
             background: rgba(74, 222, 128, 0.14);
             border-color: rgba(74, 222, 128, 0.38);
             color: #bbf7d0;
@@ -779,7 +779,7 @@
             font-size: clamp(3.4rem, 8vw, 6.2rem);
         }
 
-        /* --- KHỐI RUBIK 3D CHUẨN TÂM --- */
+        /* --- KHỐI RUBIK 3D --- */
         .cube-scene {
             perspective: 760px;
             display: flex;
@@ -797,11 +797,6 @@
             height: 100%;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.22s ease;
-        }
-
-        .cube-pivot.no-anim {
-            transition: none !important;
         }
 
         .face-3d {
@@ -812,6 +807,19 @@
             background: #111;
             border: 1.5px solid #222;
             backface-visibility: visible;
+        }
+
+        /* Virtual Rubik: Không viền đen, các ô cách nhau ra */
+        .face-3d.borderless-spaced {
+            background: transparent !important;
+            border: none !important;
+            gap: 7px !important;
+            padding: 3px !important;
+        }
+
+        .face-3d.borderless-spaced .sticker {
+            border-radius: 5px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
         }
 
         .face-anim-layer {
@@ -1011,11 +1019,11 @@
     <!-- 2. TRAINING VIEW -->
     <section id="training-view" class="view-section">
         <div class="training-header">
-            <h2>📚 Training OLL • PLL • F2L • Cross nâng cao</h2>
+            <h2>📚 Training OLL (57) • PLL (21) • F2L (41) • Cross nâng cao</h2>
             <div class="category-tabs">
                 <button class="cat-btn active" onclick="selectCategory('OLL', this)">OLL (57)</button>
                 <button class="cat-btn" onclick="selectCategory('PLL', this)">PLL (21)</button>
-                <button class="cat-btn" onclick="selectCategory('F2L', this)">F2L</button>
+                <button class="cat-btn" onclick="selectCategory('F2L', this)">F2L (41)</button>
                 <button class="cat-btn" onclick="selectCategory('CROSS', this)">Cross nâng cao</button>
             </div>
         </div>
@@ -1032,8 +1040,10 @@
         <div class="virtual-split">
             <div class="virtual-cube-panel glass-surface">
                 <div class="virtual-stage" id="virtual-3d-host"></div>
-                <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px;">Trắng trên • Xanh lá trước • Dùng nút xoay góc nhìn & xoay mặt</div>
-                <div class="move-pad" id="virtual-view-pad"></div>
+                <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px; text-align:center;">
+                    Phím xoay mặt: <b>R L U D F B M</b> (giữ <b>Shift</b> để xoay ngược <b>'</b>) • Xoay cả khối: phím <b>X Y Z</b> (hoặc <b>Shift + X/Y/Z</b>)
+                </div>
+                <div class="move-pad" id="virtual-xyz-pad"></div>
                 <div class="move-pad" id="virtual-move-pad"></div>
             </div>
 
@@ -1051,15 +1061,15 @@
     <!-- 4. SETTINGS VIEW -->
     <section id="settings-view" class="view-section">
         <div class="settings-panel glass-surface">
-            <h2>⚙️ Cài đặt</h2>
+            <h2>⚙️ Cài đặt (Tự động lưu)</h2>
 
             <div class="setting-group">
                 <label class="group-label">1. Hình nền (Background)</label>
                 <div class="bg-presets">
                     <button class="bg-preset-btn" style="background: #0d1017;" onclick="setPresetBg('none', '#0d1017')">Mặc định</button>
-                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #1a0b2e, #4a154b);" onclick="setPresetBg('linear-gradient(135deg, #1a0b2e 0%, #3b0d54 50%, #110921 100%)')">Tím Vũ Trụ</button>
-                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #09203f, #537895);" onclick="setPresetBg('linear-gradient(135deg, #09203f 0%, #1d4e68 50%, #0b192c 100%)')">Đại Dương</button>
-                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #2b1055, #d53369);" onclick="setPresetBg('linear-gradient(135deg, #1f1135 0%, #7b1fa2 50%, #ff5252 100%)')">Neon Sunset</button>
+                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #1a0b2e, #4a154b);" onclick="setPresetBg('linear-gradient(135deg, #1a0b2e 0%, #3b0d54 50%, #110921 100%)', '#1a0b2e')">Tím Vũ Trụ</button>
+                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #09203f, #537895);" onclick="setPresetBg('linear-gradient(135deg, #09203f 0%, #1d4e68 50%, #0b192c 100%)', '#09203f')">Đại Dương</button>
+                    <button class="bg-preset-btn" style="background: linear-gradient(135deg, #2b1055, #d53369);" onclick="setPresetBg('linear-gradient(135deg, #1f1135 0%, #7b1fa2 50%, #ff5252 100%)', '#1f1135')">Neon Sunset</button>
                 </div>
                 <label class="file-upload-btn">
                     📁 Chọn ảnh nền từ file máy tính
@@ -1154,7 +1164,7 @@
             <button class="modal-close" onclick="closeHistoryModal()">✕</button>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-right:36px;">
                 <h3 id="hmodal-title" style="font-size: 1.25rem; color: var(--accent);"></h3>
-                <button class="act-btn danger" id="hmodal-delete-btn" onclick="deleteSelectedSolve()">🗑️ Xoá</button>
+                <button class="act-btn danger" onclick="deleteSelectedSolve()">🗑️ Xoá</button>
             </div>
 
             <div class="modal-grid" style="margin: 14px 0;">
@@ -1165,7 +1175,7 @@
                 <div class="modal-left" style="min-height: 150px; align-items: stretch; justify-content: flex-start;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="info-label" style="margin:0;">Scramble</span>
-                        <button class="mini-btn" id="hmodal-edit-toggle-btn" onclick="toggleEditScramble()">Edit</button>
+                        <button class="mini-btn" onclick="toggleEditScramble()">Edit</button>
                     </div>
                     <div id="hmodal-scramble-text" class="info-alg" style="margin-top:8px; line-height:1.45;"></div>
                     <div id="hmodal-edit-area" style="display:none; margin-top:6px;">
@@ -1182,7 +1192,7 @@
 
     <script>
         /* =========================================================
-           1. ENGINE RUBIK 3x3 CHUẨN (U=Trắng, D=Vàng, F=Xanh lá, B=Xanh dương, R=Đỏ, L=Cam)
+           1. ENGINE RUBIK 3x3 CHUẨN (HỖ TRỢ ĐẦY ĐỦ R L U D F B M E S r l u d f b x y z)
            ========================================================= */
         const COLORS = {
             U: '#ffffff',
@@ -1268,14 +1278,45 @@
                 [c.B[7], c.B[4], c.B[1]] = [c.D[1], c.D[4], c.D[7]];
                 [c.D[1], c.D[4], c.D[7]] = [c.F[1], c.F[4], c.F[7]];
                 [c.F[1], c.F[4], c.F[7]] = temp;
+            } else if (move === 'E') {
+                temp = [c.F[3], c.F[4], c.F[5]];
+                [c.F[3], c.F[4], c.F[5]] = [c.L[3], c.L[4], c.L[5]];
+                [c.L[3], c.L[4], c.L[5]] = [c.B[3], c.B[4], c.B[5]];
+                [c.B[3], c.B[4], c.B[5]] = [c.R[3], c.R[4], c.R[5]];
+                [c.R[3], c.R[4], c.R[5]] = temp;
+            } else if (move === 'S') {
+                temp = [c.U[3], c.U[4], c.U[5]];
+                [c.U[3], c.U[4], c.U[5]] = [c.L[7], c.L[4], c.L[1]];
+                [c.L[7], c.L[4], c.L[1]] = [c.D[5], c.D[4], c.D[3]];
+                [c.D[5], c.D[4], c.D[3]] = [c.R[1], c.R[4], c.R[7]];
+                [c.R[1], c.R[4], c.R[7]] = temp;
+            } else if (move === 'r') {
+                applySingleTurnCW(c, 'R');
+                for (let i = 0; i < 3; i++) applySingleTurnCW(c, 'M');
+            } else if (move === 'l') {
+                applySingleTurnCW(c, 'L');
+                applySingleTurnCW(c, 'M');
+            } else if (move === 'u') {
+                applySingleTurnCW(c, 'U');
+                for (let i = 0; i < 3; i++) applySingleTurnCW(c, 'E');
+            } else if (move === 'd') {
+                applySingleTurnCW(c, 'D');
+                applySingleTurnCW(c, 'E');
+            } else if (move === 'f') {
+                applySingleTurnCW(c, 'F');
+                applySingleTurnCW(c, 'S');
+            } else if (move === 'b') {
+                applySingleTurnCW(c, 'B');
+                for (let i = 0; i < 3; i++) applySingleTurnCW(c, 'S');
             } else if (move === 'x') {
                 applySingleTurnCW(c, 'R');
                 for (let i = 0; i < 3; i++) { applySingleTurnCW(c, 'L'); applySingleTurnCW(c, 'M'); }
             } else if (move === 'y') {
                 applySingleTurnCW(c, 'U');
-                for (let i = 0; i < 3; i++) applySingleTurnCW(c, 'D');
+                for (let i = 0; i < 3; i++) { applySingleTurnCW(c, 'D'); applySingleTurnCW(c, 'E'); }
             } else if (move === 'z') {
                 applySingleTurnCW(c, 'F');
+                applySingleTurnCW(c, 'S');
                 for (let i = 0; i < 3; i++) applySingleTurnCW(c, 'B');
             }
         }
@@ -1283,7 +1324,7 @@
         function parseMoves(algStr) {
             return (algStr || '')
                 .replace(/[()]/g, ' ')
-                .replace(/([RLUDFBMxyz])w/g, '$1')
+                .replace(/([RLUDFB])w/g, (_, m) => m.toLowerCase())
                 .trim()
                 .split(/\s+/)
                 .filter(Boolean);
@@ -1338,9 +1379,9 @@
         }
 
         /* =========================================================
-           2. KHỐI RUBIK 3D CHUẨN TÂM (HỖ TRỢ ANIMATION HOẶC TỨC THÌ)
+           2. KHỐI RUBIK 3D CHUẨN TÂM (HỖ TRỢ BORDERLESS SPACED CHO VIRTUAL)
            ========================================================= */
-        function create3DCube(hostEl, { size = 150, initRx = -28, initRy = -38, enableAnim = true, enableDrag = true } = {}) {
+        function create3DCube(hostEl, { size = 150, initRx = -28, initRy = -38, enableAnim = true, enableDrag = true, borderlessSpaced = false } = {}) {
             hostEl.innerHTML = '';
             const scene = document.createElement('div');
             scene.className = 'cube-scene';
@@ -1353,7 +1394,7 @@
             root.style.height = size + 'px';
 
             const pivot = document.createElement('div');
-            pivot.className = 'cube-pivot' + (enableAnim ? '' : ' no-anim');
+            pivot.className = 'cube-pivot';
             let rx = initRx, ry = initRy;
             pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
 
@@ -1372,7 +1413,7 @@
 
             ['U', 'D', 'F', 'B', 'R', 'L'].forEach(face => {
                 const fDiv = document.createElement('div');
-                fDiv.className = 'face-3d';
+                fDiv.className = 'face-3d' + (borderlessSpaced ? ' borderless-spaced' : '');
                 fDiv.style.width = size + 'px';
                 fDiv.style.height = size + 'px';
                 fDiv.style.gap = Math.max(2, Math.round(size * 0.025)) + 'px';
@@ -1429,18 +1470,6 @@
                 paintState(currentState);
             }
 
-            function rotateView(dRx, dRy) {
-                rx += dRx;
-                ry += dRy;
-                pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-            }
-
-            function resetView(newRx = initRx, newRy = initRy) {
-                rx = newRx;
-                ry = newRy;
-                pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-            }
-
             function runSingleFaceAnimation(token, duration = 220) {
                 if (!enableAnim) {
                     applyMoveToken(currentState, token);
@@ -1455,7 +1484,7 @@
                     const turns = mod === '2' ? 2 : 1;
                     const deg = 90 * turns * sign;
 
-                    if (base === 'x' || base === 'y' || base === 'z') {
+                    if (['x','y','z','r','l','u','d','f','b','E','S'].includes(base)) {
                         applyMoveToken(currentState, token);
                         paintState(currentState);
                         resolve();
@@ -1535,15 +1564,14 @@
             }
 
             setState(currentState);
-            return { setState, playSequence, rotateView, resetView, getState: () => cloneCube(currentState) };
+            return { setState, playSequence, getState: () => cloneCube(currentState) };
         }
 
 
         /* =========================================================
            3. LỊCH SỬ GIẢI + BẢNG CHI TIẾT (SCRAMBLE, HÌNH, XOÁ, EDIT)
            ========================================================= */
-        let currentScrambleValue = '';
-        let historyRecords = []; // { id, source, timeText, scramble }
+        let historyRecords = [];
         let selectedHistoryId = null;
 
         function renderHistoryBar(source, containerEl) {
@@ -1630,7 +1658,7 @@
 
 
         /* =========================================================
-           4. TIMER CONTROLLER
+           4. TIMER CONTROLLER (VIRTUAL TIMER CHỈ DỪNG BẰNG SPACE)
            ========================================================= */
         function createSmartTimer({ timerEl, statusEl, areaEl, historyEl, sourceName, isActiveTabFn, getScrambleFn, onFinishCallback, spaceOnlyStop = false }) {
             let state = 'IDLE';
@@ -1786,6 +1814,8 @@
 
             document.addEventListener('keydown', (e) => {
                 if (!isActiveTabFn() || e.repeat) return;
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
                 if (e.code === 'Space') {
                     e.preventDefault();
                     handlePressDown();
@@ -1869,104 +1899,133 @@
 
 
         /* =========================================================
-           6. FULL TRAINING DATA (57 OLL, 21 PLL, F2L, CROSS NÂNG CAO)
+           6. FULL TRAINING DATA CHUẨN JPERM (57 OLL, 21 PLL, 41 F2L, CROSS)
            ========================================================= */
         const TRAINING_DATA = {
             OLL: [
-                { name: 'OLL 01 (Runway)', alg: "F U R U' R' F' f (R U R' U') f'" },
-                { name: 'OLL 02 (Zamboni)', alg: "F (R U R' U') F' f (R U R' U') f'" },
-                { name: 'OLL 03 (Anti-Nazi)', alg: "f (R U R' U') f' U' F (R U R' U') F'" },
-                { name: 'OLL 04 (C-Shape)', alg: "f (R U R' U') f' U F (R U R' U') F'" },
-                { name: 'OLL 05 (Square L)', alg: "r' U2 R U R' U r" },
-                { name: 'OLL 06 (Square R)', alg: "r U2 R' U' R U' r'" },
-                { name: 'OLL 07 (Lightning L)', alg: "r U R' U R U2 r'" },
-                { name: 'OLL 08 (Lightning R)', alg: "r' U' R U' R' U2 r" },
-                { name: 'OLL 09 (Kite)', alg: "R U2 R' U' R' F R F' R U2 R'" },
-                { name: 'OLL 10 (Anti-Kite)', alg: "R U R' U R' F R F' R U2 R'" },
-                { name: 'OLL 11 (Downstairs)', alg: "r' R2 U R' U R U2 R' U M'" },
-                { name: 'OLL 12 (Upstairs)', alg: "M' R' U' R U' R' U2 R U' M" },
-                { name: 'OLL 13 (Gun)', alg: "f U R U' R' U R U' R' f'" },
-                { name: 'OLL 14 (Anti-Gun)', alg: "R' F R U R' F' R F U' F'" },
-                { name: 'OLL 15 (Squeegee)', alg: "r' U' r R' U' R U r' U r" },
-                { name: 'OLL 16 (Anti-Squeegee)', alg: "r U r' R U R' U' r U' r'" },
-                { name: 'OLL 17 (Slash)', alg: "F R' F' R2 r' U R U' R' U' M'" },
-                { name: 'OLL 18 (Crown)', alg: "r U R' U R U2 r' r' U' R U' R' U2 r" },
-                { name: 'OLL 19 (Bunny)', alg: "r' U2 R U R' U r F (R U R' U') F'" },
-                { name: 'OLL 20 (Checkered)', alg: "r U R' U' M2 U R U' R' U' M'" },
-                { name: 'OLL 21 (H)', alg: "F R U R' U' R U R' U' F'" },
-                { name: 'OLL 22 (Pi)', alg: "R U2 R2 U' R2 U' R2 U2 R" },
-                { name: 'OLL 23 (Headlights)', alg: "R2 D R' U2 R D' R' U2 R'" },
-                { name: 'OLL 24 (Chameleon)', alg: "r U R' U' r' F R F'" },
-                { name: 'OLL 25 (Bowtie)', alg: "F' r U R' U' r' F R" },
+                { name: 'OLL 01 (Dot)', alg: "R U2 R2 F R F' U2 R' F R F'" },
+                { name: 'OLL 02 (Dot)', alg: "r U r' U2 r U2 R' U2 R U' r'" },
+                { name: 'OLL 03 (Dot)', alg: "r' R2 U R' U r U2 r' U M'" },
+                { name: 'OLL 04 (Dot)', alg: "M U' r U2 r' U' R U' R' M'" },
+                { name: 'OLL 05 (Square)', alg: "l' U2 L U L' U l" },
+                { name: 'OLL 06 (Square)', alg: "r U2 R' U' R U' r'" },
+                { name: 'OLL 07 (Small Lightning)', alg: "r U R' U R U2 r'" },
+                { name: 'OLL 08 (Small Lightning)', alg: "l' U' L U' L' U2 l" },
+                { name: 'OLL 09 (Fish)', alg: "R U R' U' R' F R2 U R' U' F'" },
+                { name: 'OLL 10 (Fish)', alg: "R U R' U R' F R F' R U2 R'" },
+                { name: 'OLL 11 (Small Lightning)', alg: "r U R' U R' F R F' R U2 r'" },
+                { name: 'OLL 12 (Small Lightning)', alg: "M' R' U' R U' R' U2 R U' R r'" },
+                { name: 'OLL 13 (Knight Move)', alg: "F U R U' R2 F' R U R U' R'" },
+                { name: 'OLL 14 (Knight Move)', alg: "R' F R U R' F' R F U' F'" },
+                { name: 'OLL 15 (Knight Move)', alg: "l' U' l L' U' L U l' U l" },
+                { name: 'OLL 16 (Knight Move)', alg: "r U r' R U R' U' r U' r'" },
+                { name: 'OLL 17 (Dot)', alg: "F R' F' R2 r' U R U' R' U' M'" },
+                { name: 'OLL 18 (Dot)', alg: "r U R' U R U2 r2 U' R U' R' U2 r" },
+                { name: 'OLL 19 (Dot)', alg: "r' R U R U R' U' M' R' F R F'" },
+                { name: 'OLL 20 (Dot)', alg: "r U R' U' M2 U R U' R' U' M'" },
+                { name: 'OLL 21 (Cross H)', alg: "R U2 R' U' R U R' U' R U' R'" },
+                { name: 'OLL 22 (Cross Pi)', alg: "R U2 R2 U' R2 U' R2 U2 R" },
+                { name: 'OLL 23 (Cross U)', alg: "R2 D' R U2 R' D R U2 R" },
+                { name: 'OLL 24 (Cross T)', alg: "r U R' U' r' F R F'" },
+                { name: 'OLL 25 (Cross L)', alg: "F' r U R' U' r' F R" },
                 { name: 'OLL 26 (Anti-Sune)', alg: "R U2 R' U' R U' R'" },
                 { name: 'OLL 27 (Sune)', alg: "R U R' U R U2 R'" },
-                { name: 'OLL 28 (Arrow)', alg: "r U R' U' M U R U' R'" },
+                { name: 'OLL 28 (Corners Oriented)', alg: "r U R' U' r' R U R U' R'" },
                 { name: 'OLL 29 (Awkward)', alg: "R U R' U' R U' R' F' U' F R U R'" },
-                { name: 'OLL 30 (Anti-Awkward)', alg: "F R' F R2 U' R' U' R U R' F2" },
-                { name: 'OLL 31 (Couch)', alg: "R' U' F U R U' R' F' R" },
-                { name: 'OLL 32 (Anti-Couch)', alg: "L U F' U' L' U L F L'" },
-                { name: 'OLL 33 (T-Shape 2)', alg: "(R U R' U') (R' F R F')" },
-                { name: 'OLL 34 (C-Shape 2)', alg: "F (R U R' U') R' F' R U R U' R'" },
+                { name: 'OLL 30 (Awkward)', alg: "F R' F R2 U' R' U' R U R' F2" },
+                { name: 'OLL 31 (P Shape)', alg: "R' U' F U R U' R' F' R" },
+                { name: 'OLL 32 (P Shape)', alg: "L U F' U' L' U L F L'" },
+                { name: 'OLL 33 (T Shape)', alg: "R U R' U' R' F R F'" },
+                { name: 'OLL 34 (C Shape)', alg: "R U R2 U' R' F R U R U' F'" },
                 { name: 'OLL 35 (Fish)', alg: "R U2 R2 F R F' R U2 R'" },
-                { name: 'OLL 36 (Wario)', alg: "R' U' R U' R' U R U l U' R' U x" },
-                { name: 'OLL 37 (Mounted Fish)', alg: "F R U' R' U' R U R' F'" },
-                { name: 'OLL 38 (Z-Shape)', alg: "R U R' U R U' R' U' R' F R F'" },
+                { name: 'OLL 36 (W Shape)', alg: "L' U' L U' L' U L U L F' L' F" },
+                { name: 'OLL 37 (Fish)', alg: "F R' F' R U R U' R'" },
+                { name: 'OLL 38 (W Shape)', alg: "R U R' U R U' R' U' R' F R F'" },
                 { name: 'OLL 39 (Big Lightning)', alg: "L F' L' U' L U F U' L'" },
-                { name: 'OLL 40 (Anti-Big Lightning)', alg: "R' F R U R' U' F' U R" },
-                { name: 'OLL 41 (Wart)', alg: "R U R' U R U2 R' F (R U R' U') F'" },
-                { name: 'OLL 42 (Anti-Wart)', alg: "R' U2 R U R' U R F (R U R' U') F'" },
-                { name: 'OLL 43 (P-Shape L)', alg: "F' U' L' U L F" },
-                { name: 'OLL 44 (P-Shape R)', alg: "F U R U' R' F'" },
-                { name: 'OLL 45 (T-Shape)', alg: "F (R U R' U') F'" },
-                { name: 'OLL 46 (Headlights 2)', alg: "R' U' R' F R F' U R" },
-                { name: 'OLL 47 (T-Shape 3)', alg: "F' L' U' L U L' U' L U F" },
-                { name: 'OLL 48 (T-Shape 4)', alg: "F R U R' U' R U R' U' F'" },
-                { name: 'OLL 49 (C-Shape 3)', alg: "r U' r2 U r2 U r2 U' r" },
-                { name: 'OLL 50 (C-Shape 4)', alg: "r' U r2 U' r2 U' r2 U r'" },
-                { name: 'OLL 51 (Bottlecap)', alg: "F (R U R' U') (R U R' U') F'" },
-                { name: 'OLL 52 (Rice Cooker)', alg: "R U R' U R d' R U' R' F'" },
-                { name: 'OLL 53 (Frying Pan)', alg: "r' U' R U' R' U R U' R' U2 r" },
-                { name: 'OLL 54 (Anti-Frying Pan)', alg: "r U R' U R U' R' U R U2 r'" },
-                { name: 'OLL 55 (Highway)', alg: "R' F R U R U' R2 F' R2 U' R' U R U R'" },
-                { name: 'OLL 56 (Streetlights)', alg: "r U r' (R U R' U') (R U R' U') r U' r'" },
-                { name: 'OLL 57 (Dot)', alg: "(R U R' U') M' (U R U' r')" }
+                { name: 'OLL 40 (Big Lightning)', alg: "R' F R U R' U' F' U R" },
+                { name: 'OLL 41 (Awkward)', alg: "R U R' U R U2 R' F R U R' U' F'" },
+                { name: 'OLL 42 (Awkward)', alg: "R' U' R U' R' U2 R F R U R' U' F'" },
+                { name: 'OLL 43 (P Shape)', alg: "F' U' L' U L F" },
+                { name: 'OLL 44 (P Shape)', alg: "F U R U' R' F'" },
+                { name: 'OLL 45 (T Shape)', alg: "F R U R' U' F'" },
+                { name: 'OLL 46 (C Shape)', alg: "R' U' R' F R F' U R" },
+                { name: 'OLL 47 (Small L)', alg: "R' U' R' F R F' R' F R F' U R" },
+                { name: 'OLL 48 (Small L)', alg: "F R U R' U' R U R' U' F'" },
+                { name: 'OLL 49 (Small L)', alg: "r U' r2 U r2 U r2 U' r" },
+                { name: 'OLL 50 (Small L)', alg: "r' U r2 U' r2 U' r2 U r'" },
+                { name: 'OLL 51 (I Shape)', alg: "F U R U' R' U R U' R' F'" },
+                { name: 'OLL 52 (I Shape)', alg: "R U R' U R U' B U' B' R'" },
+                { name: 'OLL 53 (Small L)', alg: "l' U2 L U L' U' L U L' U l" },
+                { name: 'OLL 54 (Small L)', alg: "r U2 R' U' R U R' U' R U' r'" },
+                { name: 'OLL 55 (I Shape)', alg: "R' F R U R U' R2 F' R2 U' R' U R U R'" },
+                { name: 'OLL 56 (I Shape)', alg: "r' U' r U' R' U R U' R' U R r' U r" },
+                { name: 'OLL 57 (Corners Oriented)', alg: "R U R' U' M' U R U' r'" }
             ],
             PLL: [
-                { name: 'Aa Perm', alg: "x (R' U R') D2 (R U' R') D2 R2 x'", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#0045ad','#0045ad','#0045ad'], left: ['#0045ad','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 22, y2: 22 }] },
-                { name: 'Ab Perm', alg: "x R2 D2 (R U R') D2 (R U' R) x'", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#b90000','#ffd500','#009b48'], bottom: ['#0045ad','#0045ad','#0045ad'], left: ['#009b48','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 22, y2: 22 }, { x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 68, y2: 22 }] },
-                { name: 'E Perm', alg: "x' (R U' R') D (R U R') D' (R U R') D (R U' R') D' x", sideBorder: { top: ['#ff5900','#ffd500','#009b48'], right: ['#0045ad','#ffd500','#b90000'], bottom: ['#009b48','#ffd500','#ff5900'], left: ['#b90000','#ffd500','#0045ad'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 22, y2: 68 }] },
-                { name: 'F Perm', alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#009b48','#ffd500','#b90000'], bottom: ['#b90000','#0045ad','#009b48'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 20, y2: 46 }] },
-                { name: 'Ga Perm', alg: "R2 u R' U R' U' R u' R2 y' R' U R", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#0045ad','#ff5900'], bottom: ['#ff5900','#ffd500','#0045ad'], left: ['#0045ad','#ffd500','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 50, y1: 20, x2: 70, y2: 46 }] },
-                { name: 'Gb Perm', alg: "R' U' R y R2 u R' U R U' R u' R2", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#ffd500','#ff5900'], bottom: ['#ff5900','#ffd500','#0045ad'], left: ['#0045ad','#009b48','#b90000'] }, arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 50, y1: 70, x2: 70, y2: 46 }] },
-                { name: 'Gc Perm', alg: "R2 u' R U' R U R' u R2 y R U' R'", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#ffd500','#0045ad'], bottom: ['#ff5900','#0045ad','#b90000'], left: ['#0045ad','#ffd500','#ff5900'] }, arrows: [{ x1: 68, y1: 68, x2: 22, y2: 68 }, { x1: 50, y1: 70, x2: 20, y2: 46 }] },
-                { name: 'Gd Perm', alg: "R U R' y' R2 u' R U' R' U R' u R2", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#009b48','#0045ad'], bottom: ['#ff5900','#ffd500','#b90000'], left: ['#0045ad','#ffd500','#ff5900'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 50, y1: 20, x2: 20, y2: 46 }] },
-                { name: 'H Perm', alg: "M2 U M2 U2 M2 U M2", sideBorder: { top: ['#ff5900','#0045ad','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#0045ad','#b90000'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 46, y1: 20, x2: 46, y2: 70 }, { x1: 20, y1: 46, x2: 70, y2: 46 }] },
-                { name: 'Ja Perm', alg: "x R2 F R F' R U2 r' U r U2 x'", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#b90000','#b90000'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 46, y2: 70 }] },
-                { name: 'Jb Perm', alg: "(R U R' F') (R U R' U') (R' F) (R2 U' R') U'", sideBorder: { top: ['#0045ad','#0045ad','#0045ad'], right: ['#b90000','#b90000','#b90000'], bottom: ['#009b48','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#009b48'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 20, x2: 72, y2: 46 }] },
-                { name: 'Na Perm', alg: "R U R' U (R U R' F') (R U R' U') (R' F) (R2 U' R') U2 (R U' R')", sideBorder: { top: ['#ff5900','#009b48','#b90000'], right: ['#0045ad','#ffd500','#0045ad'], bottom: ['#b90000','#0045ad','#ff5900'], left: ['#009b48','#ffd500','#009b48'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 20, x2: 46, y2: 70 }] },
-                { name: 'Nb Perm', alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", sideBorder: { top: ['#ff5900','#0045ad','#b90000'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#009b48','#ff5900'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 22, y2: 68 }, { x1: 20, y1: 46, x2: 70, y2: 46 }] },
-                { name: 'Ra Perm', alg: "R U' R' U' R U R D R' U' R D' R' U2 R'", sideBorder: { top: ['#009b48','#009b48','#009b48'], right: ['#b90000','#ff5900','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#ffd500','#b90000'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 46, y2: 20 }] },
-                { name: 'Rb Perm', alg: "R2 F R U R U' R' F' R U2 R' U2 R", sideBorder: { top: ['#b90000','#b90000','#b90000'], right: ['#009b48','#ffd500','#0045ad'], bottom: ['#0045ad','#ffd500','#ff5900'], left: ['#ff5900','#009b48','#0045ad'] }, arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 46, y1: 20, x2: 72, y2: 46 }] },
-                { name: 'T Perm', alg: "(R U R' U') (R' F) (R2 U' R' U') (R U R' F')", sideBorder: { top: ['#ff5900','#ff5900','#ff5900'], right: ['#009b48','#0045ad','#b90000'], bottom: ['#b90000','#ffd500','#009b48'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 46, x2: 20, y2: 46 }] },
-                { name: 'Ua Perm', alg: "M2 U M U2 M' U M2", sideBorder: { top: ['#ff5900','#0045ad','#ff5900'], right: ['#009b48','#ff5900','#009b48'], bottom: ['#b90000','#b90000','#b90000'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 46, y1: 20, x2: 72, y2: 46 }, { x1: 72, y1: 46, x2: 46, y2: 70 }, { x1: 46, y1: 70, x2: 46, y2: 20 }] },
-                { name: 'Ub Perm', alg: "M2 U' M U2 M' U' M2", sideBorder: { top: ['#ff5900','#009b48','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#b90000','#b90000'], left: ['#0045ad','#ff5900','#0045ad'] }, arrows: [{ x1: 46, y1: 70, x2: 72, y2: 46 }, { x1: 72, y1: 46, x2: 46, y2: 20 }, { x1: 46, y1: 20, x2: 46, y2: 70 }] },
-                { name: 'V Perm', alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", sideBorder: { top: ['#ff5900','#ffd500','#009b48'], right: ['#0045ad','#ffd500','#b90000'], bottom: ['#009b48','#ffd500','#ff5900'], left: ['#b90000','#ffd500','#0045ad'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 20, y2: 46 }] },
-                { name: 'Y Perm', alg: "F (R U' R' U') (R U R' F') (R U R' U') (R' F R F')", sideBorder: { top: ['#ff5900','#ffd500','#0045ad'], right: ['#009b48','#ffd500','#b90000'], bottom: ['#b90000','#ffd500','#009b48'], left: ['#0045ad','#ffd500','#ff5900'] }, arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 46, y1: 70, x2: 72, y2: 46 }] },
-                { name: 'Z Perm', alg: "M' U M2 U M2 U M' U2 M2", sideBorder: { top: ['#ff5900','#009b48','#ff5900'], right: ['#009b48','#ffd500','#009b48'], bottom: ['#b90000','#0045ad','#b90000'], left: ['#0045ad','#ffd500','#0045ad'] }, arrows: [{ x1: 46, y1: 20, x2: 72, y2: 46 }, { x1: 20, y1: 46, x2: 46, y2: 70 }] }
+                { name: 'Aa Perm', alg: "x L2 D2 L' U' L D2 L' U L' x'", arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 22, y2: 22 }] },
+                { name: 'Ab Perm', alg: "x' L2 D2 L U L' D2 L U' L x", arrows: [{ x1: 68, y1: 22, x2: 22, y2: 22 }, { x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 68, x2: 68, y2: 22 }] },
+                { name: 'E Perm', alg: "x' L' U L D' L' U' L D L' U' L D' L' U L D x", arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 22, y2: 68 }] },
+                { name: 'F Perm', alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 48, x2: 22, y2: 48 }] },
+                { name: 'Ga Perm', alg: "R2 U R' U R' U' R U' R2 U' D R' U R D'", arrows: [{ x1: 22, y1: 22, x2: 68, y2: 22 }, { x1: 48, y1: 22, x2: 72, y2: 48 }] },
+                { name: 'Gb Perm', alg: "R' U' R U D' R2 U R' U R U' R U' R2 D", arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 48, y1: 72, x2: 72, y2: 48 }] },
+                { name: 'Gc Perm', alg: "R2 U' R U' R U R' U R2 U D' R U' R' D", arrows: [{ x1: 68, y1: 68, x2: 22, y2: 68 }, { x1: 48, y1: 72, x2: 22, y2: 48 }] },
+                { name: 'Gd Perm', alg: "R U R' U' D R2 U' R U' R' U R' U R2 D'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 48, y1: 22, x2: 22, y2: 48 }] },
+                { name: 'H Perm', alg: "M2 U M2 U2 M2 U M2", arrows: [{ x1: 48, y1: 22, x2: 48, y2: 72 }, { x1: 22, y1: 48, x2: 72, y2: 48 }] },
+                { name: 'Ja Perm', alg: "x R2 F R F' R U2 r' U r U2 x'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 48, x2: 48, y2: 72 }] },
+                { name: 'Jb Perm', alg: "R U R' F' R U R' U' R' F R2 U' R'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 48, y1: 22, x2: 72, y2: 48 }] },
+                { name: 'Na Perm', alg: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 48, y1: 22, x2: 48, y2: 72 }] },
+                { name: 'Nb Perm', alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", arrows: [{ x1: 68, y1: 22, x2: 22, y2: 68 }, { x1: 22, y1: 48, x2: 72, y2: 48 }] },
+                { name: 'Ra Perm', alg: "R U' R' U' R U R D R' U' R D' R' U2 R'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 48, x2: 48, y2: 22 }] },
+                { name: 'Rb Perm', alg: "R2 F R U R U' R' F' R U2 R' U2 R", arrows: [{ x1: 22, y1: 22, x2: 22, y2: 68 }, { x1: 48, y1: 22, x2: 72, y2: 48 }] },
+                { name: 'T Perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", arrows: [{ x1: 68, y1: 22, x2: 68, y2: 68 }, { x1: 72, y1: 48, x2: 22, y2: 48 }] },
+                { name: 'Ua Perm', alg: "M2 U M U2 M' U M2", arrows: [{ x1: 48, y1: 22, x2: 72, y2: 48 }, { x1: 72, y1: 48, x2: 48, y2: 72 }, { x1: 48, y1: 72, x2: 48, y2: 22 }] },
+                { name: 'Ub Perm', alg: "M2 U' M U2 M' U' M2", arrows: [{ x1: 48, y1: 72, x2: 72, y2: 48 }, { x1: 72, y1: 48, x2: 48, y2: 22 }, { x1: 48, y1: 22, x2: 48, y2: 72 }] },
+                { name: 'V Perm', alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 68, y1: 22, x2: 22, y2: 48 }] },
+                { name: 'Y Perm', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", arrows: [{ x1: 22, y1: 22, x2: 68, y2: 68 }, { x1: 48, y1: 72, x2: 72, y2: 48 }] },
+                { name: 'Z Perm', alg: "M' U M2 U M2 U M' U2 M2", arrows: [{ x1: 48, y1: 22, x2: 72, y2: 48 }, { x1: 22, y1: 48, x2: 48, y2: 72 }] }
             ],
             F2L: [
-                { name: 'F2L 01 (Cơ bản R)', alg: "U R U' R'" },
-                { name: 'F2L 02 (Cơ bản F)', alg: "y' U' R' U R" },
-                { name: 'F2L 03 (Góc trắng trên 1)', alg: "R U2' R' U' R U R'" },
-                { name: 'F2L 04 (Góc trắng trên 2)', alg: "U' R U' R' U2 R U' R'" },
-                { name: 'F2L 05 (Tách cặp R)', alg: "R U' R' U R U' R'" },
-                { name: 'F2L 06 (Tách cặp L)', alg: "U' R U R' U2 R U' R'" },
-                { name: 'F2L 07 (Cạnh đã đúng 1)', alg: "U2 R U2 R' U R U' R'" },
-                { name: 'F2L 08 (Cạnh đã đúng 2)', alg: "U' R U' R' U R U' R'" },
-                { name: 'F2L 09 (Đảo góc 1)', alg: "R U' R' U2 y' R' U' R" },
-                { name: 'F2L 10 (Đảo góc 2)', alg: "R U R' U' R U R'" },
-                { name: 'F2L 11 (Kẹp cặp cơ bản)', alg: "U' R U2 R' U2 R U' R'" },
-                { name: 'F2L 12 (Cặp dính ngược)', alg: "R U' R' U R U2 R' U R U' R'" }
+                { name: 'F2L 01', alg: "U R U' R'" },
+                { name: 'F2L 02', alg: "F R' F' R" },
+                { name: 'F2L 03', alg: "F' U' F" },
+                { name: 'F2L 04', alg: "R U R'" },
+                { name: 'F2L 05', alg: "U' R U R' U2 R U' R'" },
+                { name: 'F2L 06', alg: "U' r U' R' U R U r'" },
+                { name: 'F2L 07', alg: "U' R U2 R' U' R U2 R'" },
+                { name: 'F2L 08', alg: "r' U2 R2 U R2 U r" },
+                { name: 'F2L 09', alg: "U' R U' R' U F' U' F" },
+                { name: 'F2L 10', alg: "U' R U R' U R U R'" },
+                { name: 'F2L 11', alg: "U' R U2 R' U F' U' F" },
+                { name: 'F2L 12', alg: "R U' R' U R U' R' U2 R U' R'" },
+                { name: 'F2L 13', alg: "y' U R' U R U' R' U' R" },
+                { name: 'F2L 14', alg: "U' R U' R' U R U R'" },
+                { name: 'F2L 15', alg: "M U r U' r' U' M'" },
+                { name: 'F2L 16', alg: "R U' R' U2 F' U' F" },
+                { name: 'F2L 17', alg: "R U2 R' U' R U R'" },
+                { name: 'F2L 18', alg: "y' R' U2 R U R' U' R" },
+                { name: 'F2L 19', alg: "U R U2 R' U R U' R'" },
+                { name: 'F2L 20', alg: "y' U' R' U2 R U' R' U R" },
+                { name: 'F2L 21', alg: "U2 R U R' U R U' R'" },
+                { name: 'F2L 22', alg: "r U' r' U2 r U r'" },
+                { name: 'F2L 23', alg: "R U R' U2 R U R' U' R U R'" },
+                { name: 'F2L 24', alg: "F U R U' R' F' R U' R'" },
+                { name: 'F2L 25', alg: "R' F' R U R U' R' F" },
+                { name: 'F2L 26', alg: "U R U' R' F R' F' R" },
+                { name: 'F2L 27', alg: "R U' R' U R U' R'" },
+                { name: 'F2L 28', alg: "R U R' U' F R' F' R" },
+                { name: 'F2L 29', alg: "R' F R F' U R U' R'" },
+                { name: 'F2L 30', alg: "R U R' U' R U R'" },
+                { name: 'F2L 31', alg: "U' R' F R F' R U' R'" },
+                { name: 'F2L 32', alg: "R U R' U' R U R' U' R U R'" },
+                { name: 'F2L 33', alg: "U' R U' R' U2 R U' R'" },
+                { name: 'F2L 34', alg: "U R U R' U2 R U R'" },
+                { name: 'F2L 35', alg: "U' R U R' U F' U' F" },
+                { name: 'F2L 36', alg: "U2 R' F R F' U2 R U R'" },
+                { name: 'F2L 37', alg: "R U' R' U' R U R' U2 R U' R'" },
+                { name: 'F2L 38', alg: "R U R' U' R U2 R' U' R U R'" },
+                { name: 'F2L 39', alg: "R U' R' U R U2 R' U R U' R'" },
+                { name: 'F2L 40', alg: "R U' R' F' L' U2 L F" },
+                { name: 'F2L 41', alg: "R U' R' U y' R' U2 R U2 R' U R" }
             ],
             CROSS: [
                 { name: 'Cross 1: Chèn cạnh chéo', alg: "R' F R" },
@@ -1991,48 +2050,74 @@
             renderTrainingCases();
         }
 
-        // Tạo trạng thái OLL chuẩn giống ảnh 1 (mặt U có ô vàng và xám, các mặt bên mặc định xám)
-        function getOllDiagramState(algStr) {
+        // Tạo trạng thái chuẩn từ công thức thực tế (U = Vàng, D = Trắng, F = Xanh lá, R = Đỏ)
+        function getYellowTopStateFromAlg(algStr, maskNonOll = false, maskNonF2l = false) {
             const c = {
                 U: Array(9).fill('Y'),
-                D: Array(9).fill('GREY'),
-                F: Array(9).fill('GREY'),
-                B: Array(9).fill('GREY'),
-                R: Array(9).fill('GREY'),
-                L: Array(9).fill('GREY')
+                D: Array(9).fill('U'),
+                F: Array(9).fill('F'),
+                B: Array(9).fill('B'),
+                R: Array(9).fill('R'),
+                L: Array(9).fill('L')
             };
             parseMoves(invertAlgorithm(algStr)).forEach(m => applyMoveToken(c, m));
-            return c;
-        }
 
-        // Tạo trạng thái F2L giống ảnh 3 (nền xám #334155, nổi bật cặp góc/cạnh F2L)
-        function getF2lDiagramState() {
-            return {
-                U: Array(9).fill('GREY'),
-                D: Array(9).fill('GREY'),
-                F: ['GREY','GREY','GREY', 'GREY','GREY','F', 'GREY','GREY','F'],
-                B: Array(9).fill('GREY'),
-                R: ['GREY','GREY','GREY', 'R','GREY','GREY', 'R','GREY','GREY'],
-                L: ['GREY','GREY','GREY', 'R','GREY','GREY', 'R','GREY','GREY']
-            };
+            if (maskNonOll) {
+                ['D','F','B','R','L'].forEach(f => {
+                    c[f] = c[f].map(v => v === 'Y' ? 'Y' : 'GREY');
+                });
+                c.U = c.U.map(v => v === 'Y' ? 'Y' : 'GREY');
+            }
+
+            if (maskNonF2l) {
+                // Giữ sáng các miếng thuộc Cross đáy & cặp góc/cạnh F2L slot FR (trắng, xanh lá, đỏ), còn lại tô xám #334155
+                const keepColors = new Set(['U', 'F', 'R']);
+                // Chỉ giữ những sticker thuộc khối đã giải ở 2 tầng dưới + 1 góc trắng-xanh-đỏ và 1 cạnh xanh-đỏ
+                const solvedRef = {
+                    U: Array(9).fill('Y'),
+                    D: Array(9).fill('U'),
+                    F: Array(9).fill('F'),
+                    B: Array(9).fill('B'),
+                    R: Array(9).fill('R'),
+                    L: Array(9).fill('L')
+                };
+                ['U','D','F','B','R','L'].forEach(f => {
+                    c[f] = c[f].map((col, idx) => {
+                        if (col === 'Y') return 'GREY';
+                        // Cross dưới và 3 slot F2L đã giải
+                        if (f === 'D' && idx !== 2) return 'U';
+                        if (f === 'F' && (idx === 3 || idx === 6 || idx === 7)) return 'F';
+                        if (f === 'R' && (idx === 5 || idx === 7 || idx === 8)) return 'R';
+                        if (f === 'L' && idx >= 3) return 'L';
+                        if (f === 'B' && idx >= 3) return 'B';
+                        // Miếng góc/cạnh đang giải (chứa trắng U hoặc cặp F+R)
+                        if (col === 'U') return 'U';
+                        if ((col === 'F' || col === 'R') && f !== 'D') return col;
+                        return 'GREY';
+                    });
+                });
+            }
+            return c;
         }
 
         function buildCaseDiagramElement(category, item, scale = 1) {
             const wrap = document.createElement('div');
 
             if (category === 'OLL') {
-                const c = getOllDiagramState(item.alg);
+                const c = getYellowTopStateFromAlg(item.alg, true, false);
                 const box = document.createElement('div');
                 box.className = 'top-only-diagram';
                 box.style.transform = `scale(${scale})`;
 
-                // Đánh dấu những sticker vàng bị đẩy ra viền 4 cạnh xung quanh mặt U
-                const topStrip = [c.B[8] === 'Y' ? 'Y' : 'GREY', c.B[7] === 'Y' ? 'Y' : 'GREY', c.B[6] === 'Y' ? 'Y' : 'GREY'];
-                const botStrip = [c.F[0] === 'Y' ? 'Y' : 'GREY', c.F[1] === 'Y' ? 'Y' : 'GREY', c.F[2] === 'Y' ? 'Y' : 'GREY'];
-                const leftStrip = [c.L[0] === 'Y' ? 'Y' : 'GREY', c.L[1] === 'Y' ? 'Y' : 'GREY', c.L[2] === 'Y' ? 'Y' : 'GREY'];
-                const rightStrip = [c.R[2] === 'Y' ? 'Y' : 'GREY', c.R[1] === 'Y' ? 'Y' : 'GREY', c.R[0] === 'Y' ? 'Y' : 'GREY'];
+                // Đúng thứ tự các ô cạnh xung quanh mặt U nhìn từ trên xuống:
+                // Trên (B): B[2], B[1], B[0] | Dưới (F): F[0], F[1], F[2] | Trái (L): L[0], L[1], L[2] | Phải (R): R[2], R[1], R[0]
+                const stripMap = {
+                    top: [c.B[2], c.B[1], c.B[0]],
+                    bottom: [c.F[0], c.F[1], c.F[2]],
+                    left: [c.L[0], c.L[1], c.L[2]],
+                    right: [c.R[2], c.R[1], c.R[0]]
+                };
 
-                const stripMap = { top: topStrip, bottom: botStrip, left: leftStrip, right: rightStrip };
                 ['top', 'bottom', 'left', 'right'].forEach(side => {
                     const strip = document.createElement('div');
                     strip.className = `side-strip ${side}`;
@@ -2059,24 +2144,25 @@
             }
 
             if (category === 'PLL') {
+                const c = getYellowTopStateFromAlg(item.alg, false, false);
                 const box = document.createElement('div');
                 box.className = 'top-only-diagram';
                 box.style.transform = `scale(${scale})`;
 
-                const b = item.sideBorder || {
-                    top: ['#009b48','#ffd500','#b90000'],
-                    right: ['#b90000','#ffd500','#0045ad'],
-                    bottom: ['#0045ad','#ffd500','#ff5900'],
-                    left: ['#ff5900','#ffd500','#009b48']
+                const stripMap = {
+                    top: [c.B[2], c.B[1], c.B[0]],
+                    bottom: [c.F[0], c.F[1], c.F[2]],
+                    left: [c.L[0], c.L[1], c.L[2]],
+                    right: [c.R[2], c.R[1], c.R[0]]
                 };
 
                 ['top', 'bottom', 'left', 'right'].forEach(side => {
                     const strip = document.createElement('div');
                     strip.className = `side-strip ${side}`;
-                    b[side].forEach(col => {
+                    stripMap[side].forEach(col => {
                         const seg = document.createElement('div');
                         seg.className = 'strip-seg';
-                        seg.style.backgroundColor = col;
+                        seg.style.backgroundColor = COLORS[col] || COLORS.GREY;
                         strip.appendChild(seg);
                     });
                     box.appendChild(strip);
@@ -2084,12 +2170,12 @@
 
                 const grid = document.createElement('div');
                 grid.className = 'top-grid-3x3';
-                for (let i = 0; i < 9; i++) {
+                c.U.forEach(col => {
                     const cell = document.createElement('div');
                     cell.className = 'top-cell';
-                    cell.style.backgroundColor = COLORS.Y;
+                    cell.style.backgroundColor = COLORS[col] || COLORS.Y;
                     grid.appendChild(cell);
-                }
+                });
                 box.appendChild(grid);
 
                 const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -2130,11 +2216,7 @@
             }
 
             if (category === 'F2L') {
-                const f2lState = getF2lDiagramState();
-                // Góc F2L nổi bật màu trắng/đỏ/xanh lá theo đúng ảnh 3
-                f2lState.U[8] = 'R';
-                f2lState.F[2] = 'U';
-                f2lState.R[0] = 'F';
+                const f2lState = getYellowTopStateFromAlg(item.alg, false, true);
                 const mini3D = create3DCube(wrap, {
                     size: Math.round(80 * scale),
                     initRx: -25,
@@ -2148,7 +2230,7 @@
 
             // CROSS nâng cao
             const crossState = createSolvedCube();
-            crossState.F[7] = 'HI'; crossState.R[5] = 'HI'; crossState.L[3] = 'HI'; crossState.B[1] = 'HI';
+            parseMoves(invertAlgorithm(item.alg)).forEach(m => applyMoveToken(crossState, m));
             renderFullNetToElement(crossState, wrap, Math.round(19 * scale));
             return wrap;
         }
@@ -2205,17 +2287,13 @@
 
         function resetModalCubeToCase() {
             if (!activeModalItem) return;
-            if (currentCategory === 'F2L') {
-                modal3DCube.setState(getF2lDiagramState());
+            if (currentCategory === 'CROSS') {
+                const c = createSolvedCube();
+                parseMoves(invertAlgorithm(activeModalItem.alg)).forEach(m => applyMoveToken(c, m));
+                modal3DCube.setState(c);
                 return;
             }
-            const c = {
-                U: Array(9).fill('Y'), D: Array(9).fill('U'),
-                F: Array(9).fill('F'), B: Array(9).fill('B'),
-                R: Array(9).fill('R'), L: Array(9).fill('L')
-            };
-            parseMoves(invertAlgorithm(activeModalItem.alg)).forEach(m => applyMoveToken(c, m));
-            modal3DCube.setState(c);
+            modal3DCube.setState(getYellowTopStateFromAlg(activeModalItem.alg, false, false));
         }
 
         function runModalAnimation(mode) {
@@ -2224,12 +2302,10 @@
                 resetModalCubeToCase();
                 modal3DCube.playSequence(parseMoves(activeModalItem.alg), 250);
             } else {
-                const yellowTopSolved = {
-                    U: Array(9).fill('Y'), D: Array(9).fill('U'),
-                    F: Array(9).fill('F'), B: Array(9).fill('B'),
-                    R: Array(9).fill('R'), L: Array(9).fill('L')
-                };
-                modal3DCube.setState(yellowTopSolved);
+                const baseCube = currentCategory === 'CROSS'
+                    ? createSolvedCube()
+                    : { U: Array(9).fill('Y'), D: Array(9).fill('U'), F: Array(9).fill('F'), B: Array(9).fill('B'), R: Array(9).fill('R'), L: Array(9).fill('L') };
+                modal3DCube.setState(baseCube);
                 modal3DCube.playSequence(parseMoves(invertAlgorithm(activeModalItem.alg)), 250);
             }
         }
@@ -2240,14 +2316,15 @@
 
 
         /* =========================================================
-           7. VIRTUAL RUBIK (KHÔNG ANIMATION, XOAY GÓC BẰNG NÚT) + TIMER
+           7. VIRTUAL RUBIK (KHÔNG VIỀN ĐEN, CÁC Ô CÁCH NHAU, XOAY BẰNG PHÍM & XYZ)
            ========================================================= */
         const virtual3DCube = create3DCube(document.getElementById('virtual-3d-host'), {
             size: 168,
             initRx: -28,
             initRy: -38,
             enableAnim: false,
-            enableDrag: false
+            enableDrag: false,
+            borderlessSpaced: true
         });
 
         function generateVirtualScramble(applyToCube = true) {
@@ -2273,24 +2350,18 @@
             spaceOnlyStop: true
         });
 
-        const VIEW_BUTTONS = [
-            { label: 'Góc 3/4', action: () => virtual3DCube.resetView(-28, -38) },
-            { label: 'Xoay Trái', action: () => virtual3DCube.rotateView(0, -30) },
-            { label: 'Xoay Phải', action: () => virtual3DCube.rotateView(0, 30) },
-            { label: 'Ngửa Lên', action: () => virtual3DCube.rotateView(25, 0) },
-            { label: 'Úp Xuống', action: () => virtual3DCube.rotateView(-25, 0) }
-        ];
-
-        const viewPadEl = document.getElementById('virtual-view-pad');
-        VIEW_BUTTONS.forEach(vb => {
+        // Các nút xoay cả khối theo chuẩn x y z của Rubik
+        const XYZ_MOVES = ["x", "x'", "y", "y'", "z", "z'"];
+        const xyzPadEl = document.getElementById('virtual-xyz-pad');
+        XYZ_MOVES.forEach(xm => {
             const btn = document.createElement('button');
-            btn.className = 'move-btn view-rot-btn';
-            btn.textContent = vb.label;
+            btn.className = 'move-btn xyz-btn';
+            btn.textContent = xm;
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                vb.action();
+                virtual3DCube.playSequence([xm]);
             });
-            viewPadEl.appendChild(btn);
+            xyzPadEl.appendChild(btn);
         });
 
         const PAD_MOVES = ["R", "R'", "L", "L'", "U", "U'", "D", "D'", "F", "F'", "B", "B'", "M", "M'", "Reset"];
@@ -2307,10 +2378,71 @@
             padEl.appendChild(btn);
         });
 
+        // Điều khiển xoay mặt & xoay cả khối xyz bằng bàn phím khi ở tab Virtual Rubik
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('virtual-view').classList.contains('active')) return;
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            if (e.code === 'Space' || e.ctrlKey || e.altKey || e.metaKey) return;
+
+            const k = e.key.toUpperCase();
+            const faceKeys = ['R', 'L', 'U', 'D', 'F', 'B', 'M'];
+            const rotKeys = ['X', 'Y', 'Z'];
+
+            if (faceKeys.includes(k)) {
+                e.preventDefault();
+                const move = e.shiftKey ? (k + "'") : k;
+                virtual3DCube.playSequence([move]);
+            } else if (rotKeys.includes(k)) {
+                e.preventDefault();
+                const base = k.toLowerCase();
+                const move = e.shiftKey ? (base + "'") : base;
+                virtual3DCube.playSequence([move]);
+            }
+        });
+
 
         /* =========================================================
-           8. NAVIGATION & SETTINGS
+           8. NAVIGATION & SETTINGS (TỰ ĐỘNG LƯU LOCALSTORAGE)
            ========================================================= */
+        const SETTINGS_STORAGE_KEY = 'rubik_app_settings_v1';
+
+        function saveSettingsToStorage(patch) {
+            try {
+                const prev = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
+                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...prev, ...patch }));
+            } catch (err) {}
+        }
+
+        function loadSettingsFromStorage() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
+                if (saved.bgImage !== undefined) {
+                    document.documentElement.style.setProperty('--bg-image', saved.bgImage);
+                }
+                if (saved.bgColor !== undefined) {
+                    document.documentElement.style.setProperty('--bg-color', saved.bgColor);
+                }
+                if (saved.fontFamily) {
+                    document.documentElement.style.setProperty('--font-timer', saved.fontFamily);
+                    document.documentElement.style.setProperty('--font-main', saved.fontFamily);
+                    const sel = document.getElementById('font-select');
+                    if (sel) sel.value = saved.fontFamily;
+                }
+                if (saved.blurVal !== undefined) {
+                    document.getElementById('blur-slider').value = saved.blurVal;
+                }
+                if (saved.opacityVal !== undefined) {
+                    document.getElementById('opacity-slider').value = saved.opacityVal;
+                }
+                if (saved.liquidEnabled !== undefined) {
+                    document.getElementById('liquid-toggle').checked = saved.liquidEnabled;
+                    document.body.classList.toggle('liquid-glass', saved.liquidEnabled);
+                    document.getElementById('liquid-controls').classList.toggle('visible', saved.liquidEnabled);
+                }
+                updateLiquidGlassParams(false);
+            } catch (err) {}
+        }
+
         function switchTab(tabName, btnEl) {
             mainTimerCtrl.resetState();
             virtualTimerCtrl.resetState();
@@ -2326,6 +2458,7 @@
         function setPresetBg(bgImage, bgColor = '#0d1017') {
             document.documentElement.style.setProperty('--bg-image', bgImage);
             document.documentElement.style.setProperty('--bg-color', bgColor);
+            saveSettingsToStorage({ bgImage, bgColor });
         }
 
         document.getElementById('bg-file-input').addEventListener('change', function(e) {
@@ -2333,7 +2466,9 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(event) {
-                document.documentElement.style.setProperty('--bg-image', `url('${event.target.result}')`);
+                const bgImage = `url('${event.target.result}')`;
+                document.documentElement.style.setProperty('--bg-image', bgImage);
+                saveSettingsToStorage({ bgImage });
             };
             reader.readAsDataURL(file);
         });
@@ -2341,24 +2476,28 @@
         function changeFont(fontFamily) {
             document.documentElement.style.setProperty('--font-timer', fontFamily);
             document.documentElement.style.setProperty('--font-main', fontFamily);
+            saveSettingsToStorage({ fontFamily });
         }
 
         function toggleLiquidGlass(enabled) {
             document.body.classList.toggle('liquid-glass', enabled);
             document.getElementById('liquid-controls').classList.toggle('visible', enabled);
-            updateLiquidGlassParams();
+            updateLiquidGlassParams(true);
+            saveSettingsToStorage({ liquidEnabled: enabled });
         }
 
-        function updateLiquidGlassParams() {
+        function updateLiquidGlassParams(shouldSave = true) {
             const blurVal = document.getElementById('blur-slider').value;
             const opacityVal = document.getElementById('opacity-slider').value;
             document.getElementById('blur-val').textContent = blurVal + 'px';
             document.getElementById('opacity-val').textContent = opacityVal + '%';
             document.documentElement.style.setProperty('--glass-blur', blurVal + 'px');
             document.documentElement.style.setProperty('--glass-opacity', (opacityVal / 100).toFixed(2));
+            if (shouldSave) saveSettingsToStorage({ blurVal, opacityVal });
         }
 
         // Khởi chạy
+        loadSettingsFromStorage();
         generateMainScramble();
         generateVirtualScramble(true);
         renderTrainingCases();
